@@ -1,6 +1,7 @@
 /* Service worker: l'app funziona offline dopo la prima apertura.
-   Quando modifichi i file, cambia CACHE (es. v2) per forzare l'aggiornamento. */
-const CACHE = 'dietro-la-macchina-v2';
+   Con internet cerca sempre la versione più recente; senza internet usa la copia salvata.
+   Quando modifichi i file, cambia CACHE (es. v4) per ripulire le copie vecchie. */
+const CACHE = 'dietro-la-macchina-v3';
 const FILES = [
   './',
   './index.html',
@@ -12,7 +13,12 @@ const FILES = [
 ];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
+  // cache:'reload' evita di salvare copie vecchie rimaste nella cache del browser
+  e.waitUntil(
+    caches.open(CACHE)
+      .then(c => Promise.all(FILES.map(f => c.add(new Request(f, { cache: 'reload' })))))
+      .then(() => self.skipWaiting())
+  );
 });
 
 self.addEventListener('activate', e => {
@@ -23,20 +29,21 @@ self.addEventListener('activate', e => {
   );
 });
 
-// Cache prima; se manca va in rete e salva. Offline ricade sulla pagina principale.
+// Rete prima (versione aggiornata), cache come riserva quando sei offline.
 self.addEventListener('fetch', e => {
   const req = e.request;
-  if (req.method !== 'GET') return;
+  if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
   e.respondWith(
-    caches.match(req).then(hit => {
-      if (hit) return hit;
-      return fetch(req).then(res => {
-        if (res && res.ok && new URL(req.url).origin === location.origin) {
+    fetch(req.url, { cache: 'no-cache' })
+      .then(res => {
+        if (res && res.ok) {
           const copy = res.clone();
           caches.open(CACHE).then(c => c.put(req, copy));
         }
         return res;
-      }).catch(() => req.mode === 'navigate' ? caches.match('./index.html') : undefined);
-    })
+      })
+      .catch(() =>
+        caches.match(req).then(hit => hit || (req.mode === 'navigate' ? caches.match('./index.html') : undefined))
+      )
   );
 });
