@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Dietro la Macchina — il cinema dal lato tecnico</title>
+<meta name="theme-color" content="#100f0d">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="description" content="Il cinema dal lato tecnico: ruoli, inquadrature, movimenti di macchina e luce.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Dietro la Macchina">
+<style>
+:root{--bg:#100f0d;--s1:#1a1815;--s2:#231f1b;--ln:#342e27;--tx:#efe8da;--mu:#a89f8e;--ac:#e9a23b;--ac2:#4fb3a9;--rd:#d0583f;--r:14px;--ff:Georgia,'Times New Roman',serif;--fb:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.55 var(--fb)}
+body{padding:calc(env(safe-area-inset-top) + 0px) env(safe-area-inset-right) calc(76px + env(safe-area-inset-bottom)) env(safe-area-inset-left);min-height:100vh}
+h1,h2,h3{font-family:var(--ff);font-weight:700;line-height:1.2;margin:0}
+p{margin:.5em 0}
+button{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{position:sticky;top:0;z-index:20;background:linear-gradient(var(--bg) 70%,transparent);padding:calc(env(safe-area-inset-top) + 10px) 16px 10px}
+.top .row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{font:700 18px var(--ff);letter-spacing:.2px}
+.brand span{color:var(--ac)}
+.pct{font-size:12px;color:var(--mu);white-space:nowrap}
+.bar{height:3px;background:var(--ln);border-radius:3px;margin-top:8px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--ac);transition:width .4s}
+main{max-width:720px;margin:0 auto;padding:6px 16px 24px}
+.tab{display:none}.tab.on{display:block}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;background:rgba(20,18,15,.96);backdrop-filter:blur(10px);border-top:1px solid var(--ln);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+.nav button{flex:1;min-width:0;background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0;color:var(--mu);font-size:10.5px;cursor:pointer}
+.nav button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.nav button.on{color:var(--ac)}
+.h2{font-size:26px;margin:18px 0 4px}
+.h3{font-size:19px;margin:26px 0 6px}
+.lead{color:var(--mu);margin:0 0 14px}
+.sub{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--ac);font-weight:600;margin:22px 0 6px}
+.card{background:var(--s1);border:1px solid var(--ln);border-radius:var(--r);margin:10px 0;overflow:hidden}
+.pad{padding:14px 16px}
+details.card>summary{list-style:none;cursor:pointer;padding:14px 16px;display:flex;gap:12px;align-items:center}
+details.card>summary::-webkit-details-marker{display:none}
+details.card>summary .mono{flex:none;width:42px;height:42px;border-radius:50%;background:var(--s2);border:1px solid var(--ln);display:grid;place-items:center;font:700 15px var(--ff);color:var(--ac)}
+details.card>summary .t{flex:1;min-width:0}
+details.card>summary .t b{display:block;font:700 17px var(--ff)}
+details.card>summary .t small{color:var(--mu);font-size:13px;line-height:1.35;display:block;margin-top:2px}
+details.card>summary .chev{flex:none;width:18px;height:18px;stroke:var(--mu);fill:none;stroke-width:2;transition:transform .2s}
+details.card[open]>summary .chev{transform:rotate(180deg)}
+details.card.done>summary .mono{background:var(--ac);color:#1a1208;border-color:var(--ac)}
+.body{padding:2px 16px 16px;border-top:1px solid var(--ln)}
+.body h4{margin:16px 0 4px;font:600 12px var(--fb);letter-spacing:.12em;text-transform:uppercase;color:var(--ac)}
+.body ul{margin:4px 0;padding-left:18px}.body li{margin:5px 0}
+.ex{background:var(--s2);border-left:3px solid var(--ac2);border-radius:8px;padding:9px 12px;margin:8px 0;font-size:15px}
+.ex b{color:var(--ac2)}
+.tip{background:rgba(233,162,59,.1);border:1px solid rgba(233,162,59,.35);border-radius:10px;padding:10px 12px;margin-top:12px;font-size:14.5px}
+.tip b{color:var(--ac)}
+.mark{margin-top:14px;width:100%;padding:11px;border-radius:10px;border:1px solid var(--ln);background:var(--s2);cursor:pointer;font-weight:600}
+.mark.on{background:var(--ac);border-color:var(--ac);color:#1a1208}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 0 8px;scrollbar-width:none;margin:0 -16px;padding-left:16px;padding-right:16px}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid var(--ln);background:var(--s1);color:var(--mu);border-radius:20px;padding:6px 14px;font-size:14px;cursor:pointer}
+.chip.on{background:var(--ac);color:#1a1208;border-color:var(--ac);font-weight:600}
+.seg{display:flex;background:var(--s1);border:1px solid var(--ln);border-radius:12px;padding:3px;gap:2px;margin:8px 0}
+.seg button{flex:1;background:none;border:0;padding:8px 2px;border-radius:9px;font-size:13px;color:var(--mu);cursor:pointer}
+.seg button.on{background:var(--ac);color:#1a1208;font-weight:600}
+.fig{background:#0b0a09;border:1px solid var(--ln);border-radius:12px;overflow:hidden}
+.fig svg{display:block;width:100%;height:auto}
+.cap{font-size:13px;color:var(--mu);margin:6px 2px}
+.range{width:100%;accent-color:var(--ac);margin:6px 0}
+.kv{display:flex;justify-content:space-between;gap:10px;font-size:14px;color:var(--mu)}
+.kv b{color:var(--tx)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:420px){.grid2{grid-template-columns:1fr}}
+.pill{display:inline-block;font-size:11px;border:1px solid var(--ln);border-radius:20px;padding:1px 8px;color:var(--mu);margin-right:4px}
+.step{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--ln)}
+.step:last-child{border:0}
+.step .n{flex:none;width:28px;height:28px;border-radius:50%;background:var(--s2);color:var(--ac);display:grid;place-items:center;font:700 14px var(--ff)}
+.step p{margin:2px 0;font-size:15px}.step b{font-weight:600}
+.btn{display:inline-block;background:var(--ac);color:#1a1208;border:0;border-radius:10px;padding:10px 16px;font-weight:600;cursor:pointer}
+.btn.ghost{background:var(--s2);color:var(--tx);border:1px solid var(--ln)}
+input[type=search]{width:100%;background:var(--s1);border:1px solid var(--ln);border-radius:12px;color:var(--tx);padding:11px 14px;font-size:16px}
+.opt{display:block;width:100%;text-align:left;background:var(--s2);border:1px solid var(--ln);border-radius:10px;padding:11px 12px;margin:7px 0;cursor:pointer}
+.opt.ok{border-color:#58b36b;background:rgba(88,179,107,.15)}
+.opt.no{border-color:var(--rd);background:rgba(208,88,63,.15)}
+.hero{padding:22px 18px;border-radius:18px;margin:6px 0 12px;background:radial-gradient(120% 90% at 85% 0%,rgba(233,162,59,.22),transparent 60%),var(--s1);border:1px solid var(--ln)}
+.hero h1{font-size:32px}.hero p{color:var(--mu)}
+.phases{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0}
+.phases div{background:var(--s1);border:1px solid var(--ln);border-radius:10px;padding:8px 6px;text-align:center;font-size:12px;color:var(--mu)}
+.phases b{display:block;color:var(--ac);font:700 13px var(--ff)}
+</style>
+
+<header class="top">
+  <div class="row"><div class="brand">Dietro la <span>Macchina</span></div><div class="pct" id="pct">0% studiato</div></div>
+  <div class="bar"><i id="barfill"></i></div>
+</header>
+
+<main>
+  <section class="tab" id="t-inizio"></section>
+  <section class="tab" id="t-ruoli"></section>
+  <section class="tab" id="t-immagine"></section>
+  <section class="tab" id="t-movimenti"></section>
+  <section class="tab" id="t-luce"></section>
+  <section class="tab" id="t-ripasso"></section>
+</main>
+
+<nav class="nav" id="nav">
+  <button data-t="inizio"><svg viewBox="0 0 24 24"><path d="M3 9h18v11H3zM3 9l2-5 4 1-2 4M9 5l4 1-2 4M15 6l4 1-2 3"/></svg>Inizio</button>
+  <button data-t="ruoli"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6"/><circle cx="17" cy="9" r="2.4"/><path d="M17 14c2.5.2 4 2 4 4.5"/></svg>Ruoli</button>
+  <button data-t="immagine"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M8 5v14M16 5v14M3 12h18" opacity=".5"/></svg>Immagine</button>
+  <button data-t="movimenti"><svg viewBox="0 0 24 24"><rect x="3" y="8" width="10" height="8" rx="1.5"/><path d="M13 10.5l5-2.5v8l-5-2.5M5 20h14M16 4l3 1-1 3"/></svg>Movimenti</button>
+  <button data-t="luce"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg>Luce</button>
+  <button data-t="ripasso"><svg viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM9 9h6M9 13h6"/></svg>Ripasso</button>
+</nav>
+<script>
+/* ===== CONTENUTI ===== */
+const GROUPS=[['tutti','Tutti'],['regia','Regia e scrittura'],['imm','Immagine'],['set','Set e produzione'],['suono','Suono e musica'],['post','Montaggio']];
+
+const ROLES=[
+{id:'regista',g:'regia',m:'R',nome:'Regista',en:'Director',
+ s:'Il responsabile della visione: decide come la storia diventa immagini, suono e recitazione.',
+ compiti:['Definisce la visione: tono, ritmo, stile visivo, cosa lo spettatore deve provare.','Prepara: sopralluoghi, shot list e storyboard insieme al direttore della fotografia, prove con gli attori, scelta del cast.','Sul set decide per ogni scena dove sta la macchina, cosa si recita e quando una ripresa è “buona”.','Dirige gli attori con obiettivi e intenzioni, più che con indicazioni sul tono di una battuta.','Segue la post-produzione: montaggio, musica, mix, colore.'],
+ come:'Il regista non fa tutto da solo: il suo vero mestiere è prendere centinaia di decisioni al giorno e comunicarle in modo chiaro. Col direttore della fotografia parla di immagini (luce, ottiche, movimenti), con l’aiuto regista di tempi, con gli attori di emozioni e intenzioni. Una buona regia è soprattutto preparazione: più si decide prima, più il set è libero di accogliere l’imprevisto.',
+ ex:[['Alfred Hitchcock','pianificava le inquadrature in anticipo con storyboard dettagliati. La scena della doccia di <i>Psycho</i> (1960) è un montaggio di moltissime inquadrature brevi che suggerisce la violenza senza mostrare il coltello colpire: il film era “costruito” prima del set.'],
+ ['Stanley Kubrick','controllo quasi totale e ripetizione estrema: per la scena della mazza in <i>Shining</i> (1980) si superarono i cento ciak. Ripetere porta l’attore oltre la recitazione “pronta”.'],
+ ['Steven Spielberg','in <i>Lo squalo</i> (1975) lo squalo meccanico funzionava male, così lo mostrò pochissimo e costruì la tensione con punti di vista, barili gialli e il tema di John Williams: un limite tecnico trasformato in scelta di regia.'],
+ ['Akira Kurosawa','girava spesso con più macchine contemporaneamente e teleobiettivi, per catturare l’azione (le battaglie di <i>Sette samurai</i>, 1954) in una sola ripresa senza interromperla.']],
+ osserva:'Guarda una scena e chiediti: perché la macchina è proprio qui e non da un’altra parte? Ogni risposta è una decisione di regia.'},
+
+{id:'sceneggiatore',g:'regia',m:'S',nome:'Sceneggiatore',en:'Screenwriter',
+ s:'Scrive il film su carta: struttura, scene, dialoghi e azioni che si possono vedere e sentire.',
+ compiti:['Parte da soggetto e trattamento, poi scrive la sceneggiatura vera e propria.','Costruisce la struttura: di solito tre atti con punti di svolta che cambiano la direzione della storia.','Scrive solo ciò che si vede e si sente: i pensieri interiori vanno trasformati in azioni, oggetti, dialoghi.','Riscrive molto: dopo le letture, dopo il casting, perfino durante le riprese.'],
+ come:'Il formato standard ha per ogni scena una riga d’intestazione (per esempio <i>INT. CUCINA – NOTTE</i>), poi azione e dialoghi. Una pagina corrisponde grosso modo a un minuto di film: una sceneggiatura di 110 pagine dà un film di circa due ore. Ogni parola che scrive diventa un problema da risolvere per qualcun altro: la luce per una scena “notte”, il budget per un “esterno con folla”.',
+ ex:[['Age & Scarpelli','coppia di sceneggiatori della commedia all’italiana, tra gli autori de <i>I soliti ignoti</i> (1958, regia di Mario Monicelli): dialoghi e situazioni scritti per far ridere e far pensare insieme.'],
+ ['Suso Cecchi d’Amico','tra le grandi sceneggiatrici italiane: lavorò con De Sica, Visconti, Monicelli (<i>Ladri di biciclette</i>, <i>Il Gattopardo</i>).'],
+ ['Quentin Tarantino','struttura non lineare e dialoghi lunghi come set-piece: in <i>Pulp Fiction</i> (1994) l’ordine delle scene è una scelta di scrittura, non di montaggio.']],
+ osserva:'Prova a riassumere una scena in una frase: chi vuole cosa, e cosa lo ostacola? È quello che lo sceneggiatore ha scritto prima di tutto.'},
+
+{id:'produttore',g:'set',m:'P',nome:'Produttore',en:'Producer',
+ s:'Trova i soldi, mette insieme la squadra e fa in modo che il film arrivi in fondo.',
+ compiti:['Sceglie il progetto, cerca i finanziamenti e ingaggia regista e cast chiave.','Stabilisce budget, calendario e piano di lavorazione.','Gestisce permessi, assicurazioni, contratti, sicurezza.','Il <b>line producer</b> controlla il budget giorno per giorno; il produttore esecutivo cura finanziamenti e accordi.'],
+ come:'Ogni scelta creativa ha un prezzo: un’ora in più di luce, una scena in più, un giorno di maltempo. Il produttore bilancia sempre tre cose: tempo, denaro e qualità. Spesso si può ottenerne solo due su tre, ed è qui che nascono le grandi soluzioni (e i grandi litigi).',
+ ex:[['Dino De Laurentiis e Carlo Ponti','produttori italiani che portarono il cinema nazionale nel mondo: insieme produssero <i>La strada</i> (Fellini, 1954).'],
+ ['Kathleen Kennedy','produttrice storica di Spielberg (<i>E.T.</i>, 1982): un produttore protegge la visione del regista e allo stesso tempo il calendario.']],
+ osserva:'Nei titoli di coda cerca la lunga lista dei produttori: ognuno ha un ruolo diverso (finanziare, supervisionare, gestire il set).'},
+
+{id:'ad',g:'set',m:'AD',nome:'Aiuto regista',en:'1st Assistant Director',
+ s:'Il vero “motore organizzativo” del set: tempi, ordine delle scene, disciplina.',
+ compiti:['Trasforma il piano di lavorazione in un ordine di ripresa giornaliero (call sheet).','Controlla che tutti i reparti siano pronti e che il set sia sicuro.','Gestisce comparse e tempi: ogni minuto perso costa.','Dà i comandi di ripresa e tiene il ritmo della giornata.'],
+ come:'Le scene non si girano in ordine di storia, ma per comodità: tutte quelle nello stesso luogo insieme, anche se nel film sono distanti. Un tipico ordine dei comandi è: <b>“Silenzio sul set”</b> → <b>parte il suono</b> → <b>parte la macchina</b> → <b>ciak</b> → <b>“Azione!”</b> → <b>“Stop”</b> (taglio). In Italia si sentono anche “Motore!” e “Si gira!”.',
+ ex:[['La giornata tipo','in una giornata di set di lunga lavorazione si completano spesso poche pagine di sceneggiatura, cioè pochi minuti di film finito. La maggior parte del tempo non è ripresa: è luce, macchina, prove, spostamenti.']],
+ osserva:'Se vedi un “dietro le quinte”, ascolta la sequenza dei comandi: è sempre quella.'},
+
+{id:'dop',g:'imm',m:'DP',nome:'Direttore della fotografia',en:'Cinematographer / DoP',
+ s:'Traduce la sceneggiatura in immagine: luce, ottiche, colore, composizione.',
+ compiti:['Sceglie camera, formato (rapporto d’aspetto), obiettivi e livello di contrasto.','Disegna la luce con gaffer e macchinisti, scena per scena.','Decide esposizione e profondità di campo: cosa è nitido, cosa sfocato.','Concorda con il regista inquadrature e movimenti di macchina.','Segue il colore fino al color grading.'],
+ come:'Parte da una domanda: da dove viene la luce in questa scena? Sole, finestra, lampada? Poi la rafforza o la modifica con luci artificiali (<b>luce motivata</b>: sembra provenire da una fonte plausibile). La luce racconta: morbida e avvolgente per l’intimità, dura e contrastata per la tensione. L’esposizione combina diaframma, sensibilità e otturatore: l’obiettivo è tenere i dettagli importanti dentro la gamma dinamica della camera.',
+ ex:[['Gordon Willis','<i>Il padrino</i> (1972), soprannominato “Prince of Darkness”: luce dall’alto che lascia gli occhi nell’ombra, così il potere di Vito Corleone resta ambiguo e inquietante.'],
+ ['John Alcott','<i>Barry Lyndon</i> (1975) con Kubrick: interni illuminati quasi solo da candele, con obiettivi Zeiss molto luminosi (f/0.7) nati per le riprese spaziali della NASA.'],
+ ['Roger Deakins','<i>Blade Runner 2049</i> (2017) e <i>1917</i> (2019): palette cromatiche precise e luce motivata; in 1917, con Sam Mendes, costruì l’illusione di un unico piano sequenza.'],
+ ['Emmanuel Lubezki','<i>The Revenant</i> (2015): girato in buona parte con luce naturale, con brevi “finestre” di luce disponibili ogni giorno.'],
+ ['Vittorio Storaro','<i>Apocalypse Now</i> (1979), <i>L’ultimo imperatore</i> (1987): usa il colore come linguaggio narrativo, con significati precisi.'],
+ ['Tonino Delli Colli','il direttore della fotografia di Sergio Leone (<i>Il buono, il brutto, il cattivo</i>, 1966): paesaggi larghi e primissimi piani degli occhi.']],
+ osserva:'In una scena, individua la luce principale: da quale lato arriva e perché? Poi guarda dove il regista ha lasciato l’ombra.'},
+
+{id:'camera',g:'imm',m:'OP',nome:'Reparto camera',en:'Camera crew',
+ s:'Chi muove e tiene a fuoco la macchina: operatore, aiuti, DIT, Steadicam.',
+ compiti:['<b>Operatore di macchina</b>: esegue inquadratura e movimento decisi con regista e DOP.','<b>Aiuto operatore (1st AC, “focus puller”)</b>: tiene a fuoco durante la ripresa, spesso misurando le distanze.','<b>2nd AC</b>: ciak, schede, batterie, rapporto di macchina.','<b>DIT</b> (digital imaging technician): controlla esposizione, LUT e backup dei dati.','<b>Operatore Steadicam</b>: porta la camera stabilizzata sul corpo.'],
+ come:'Con obiettivi luminosi la zona a fuoco è sottilissima (anche pochi centimetri): il focus puller segue il fuoco a mano su un anello graduato, senza guardare nel mirino. Dopo ogni ripresa si fa il <i>gate check</i>: si controlla che nell’obiettivo non sia entrato nulla di indesiderato.',
+ ex:[['Garrett Brown','inventò la Steadicam (anni ’70), usata in <i>Rocky</i> (1976) per la corsa sulle scale e poi da Kubrick in <i>Shining</i> (1980) per seguire il triciclo di Danny a pochi centimetri da terra.']],
+ osserva:'In una scena con la macchina in movimento, chiediti chi tiene il fuoco: è sempre un lavoro di squadra.'},
+
+{id:'luci',g:'imm',m:'G',nome:'Gaffer e Key grip',en:'Gaffer & Key grip',
+ s:'Luci e macchinisti: chi realizza il disegno luci e chi costruisce i movimenti.',
+ compiti:['<b>Gaffer</b> (capo elettricista): esegue il piano luci del DOP, gestisce proiettori, cavi, generatori.','<b>Key grip</b> (capo macchinista): carrelli (dolly), binari, gru, bandiere, rigging, supporti.','Si preparano ore prima: una luce o un binario si montano e si livellano con anticipo.','Il <b>best boy</b> è l’assistente del capo.'],
+ come:'Un carrello perfetto richiede binari livellati e un dolly ben bilanciato: il minimo scossone si vede. Per la luce, gli elettricisti usano <b>bandiere</b> (flag) per togliere luce, <b>diffusori</b> (silk) per ammorbidirla, <b>pannelli riflettenti</b> (bounce) per rimbalzarla.',
+ ex:[['Orson Welles','l’apertura de <i>L’infernale Quinlan</i> (1958) è un lungo piano sequenza con gru che sale e scende, segue un’auto e due personaggi a piedi: una coreografia di macchinisti, operatori e attori.']],
+ osserva:'Quando vedi una carrellata fluidissima, pensa ai binari: dietro c’è una squadra.'},
+
+{id:'scenografo',g:'set',m:'SC',nome:'Scenografo e costumista',en:'Production designer & costumes',
+ s:'Il mondo visivo del film: luoghi, oggetti, colori, costumi.',
+ compiti:['<b>Scenografo</b>: progetta il look dei luoghi (forme, epoca, tavolozza) con arredatori e art director.','<b>Costumista</b>: i vestiti come carattere, status, evoluzione del personaggio.','<b>Truccatore e parrucchiere</b>: invecchiamento, ferite, continuità.','Lavorano insieme al DOP: colori e superfici devono funzionare con la luce.'],
+ come:'La scena “parla” prima dell’attore: una stanza ordinata o caotica dice già chi è il personaggio. Il colore dei costumi e delle pareti si decide insieme: se un abito rosso deve “staccare”, lo sfondo deve rimanere più spento.',
+ ex:[['Dante Ferretti','scenografo italiano, collaborò con Fellini e Scorsese e vinse tre Oscar (<i>The Aviator</i>, <i>Sweeney Todd</i>, <i>Hugo</i>).'],
+ ['Milena Canonero','costumista, Oscar tra gli altri per <i>Barry Lyndon</i> (1975): i costumi del Settecento ricostruiti con precisione.']],
+ osserva:'Guarda lo sfondo, non solo l’attore: oggetti, colori e arredi raccontano la scena.'},
+
+{id:'suono',g:'suono',m:'F',nome:'Reparto suono',en:'Sound department',
+ s:'Fonico, microfonista e sound designer: ciò che si sente conta quanto ciò che si vede.',
+ compiti:['<b>Fonico di presa diretta</b>: registra dialoghi e rumori sul set.','<b>Microfonista (boom operator)</b>: tiene il microfono sopra l’attore, fuori dall’inquadratura.','Registra il <i>room tone</i> (il “silenzio” del luogo) per riempire i tagli.','In post: montatori del suono, <b>ADR</b> (ridoppiaggio), <b>Foley</b> (rumori ricreati: passi, vestiti), effetti, mix finale.'],
+ come:'Il microfono boom deve stare il più vicino possibile senza entrare nel campo visivo né fare ombra: per questo l’inquadratura e la luce devono essere note al microfonista. In Italia c’è una lunga tradizione di doppiaggio in post-produzione, usato per anni anche nei film d’autore.',
+ ex:[['Ben Burtt','il sound designer di <i>Star Wars</i> (1977): il ronzio delle spade laser nasce dal motore di un proiettore combinato con le interferenze di un televisore.'],
+ ['Walter Murch','in <i>Apocalypse Now</i> (1979) fu accreditato come “sound designer”: il suono come linguaggio drammaturgico, non solo accompagnamento.']],
+ osserva:'Guarda una scena con le cuffie e chiudi gli occhi: quanti suoni “inventati” senti?'},
+
+{id:'montatore',g:'post',m:'M',nome:'Montatore',en:'Editor',
+ s:'Sceglie, ordina e taglia le riprese: dà ritmo e senso al film.',
+ compiti:['Seleziona le riprese migliori tra molte ore di materiale.','Costruisce la struttura, il ritmo e il punto di vista: cosa si vede, quando, per quanto.','Lavora con suono e musica per tagli che “suonano” bene.','Salva scene deboli e propone riscritture del film in montaggio.'],
+ come:'Si dice che un film si scrive tre volte: in sceneggiatura, sul set, in montaggio. Il montatore Walter Murch ha formulato la “regola dei sei” per decidere dove tagliare, in ordine di importanza: <b>emozione</b> (51%), <b>storia</b> (23%), <b>ritmo</b> (10%), <b>direzione dello sguardo</b> (7%), <b>piano bidimensionale</b> (5%), <b>spazio tridimensionale</b> (3%). Se per rispettare la continuità devi sacrificare l’emozione, il taglio è sbagliato.',
+ ex:[['Sergej Ėjzenštejn','la scalinata di Odessa ne <i>La corazzata Potëmkin</i> (1925): montaggio per collisione di immagini, ritmo come linguaggio.'],
+ ['Effetto Kulešov','lo stesso primo piano di un attore, accostato a immagini diverse (un piatto di zuppa, una bara…), faceva percepire emozioni diverse: il senso nasce dall’accostamento.'],
+ ['Thelma Schoonmaker','montatrice di Scorsese (<i>Toro scatenato</i>, <i>Quei bravi ragazzi</i>): tagli secchi, ritmo musicale.'],
+ ['Stanley Kubrick','il match cut di <i>2001: Odissea nello spazio</i> (1968): l’osso lanciato in aria diventa un veicolo spaziale, millenni in un taglio.']],
+ osserva:'Conta quante volte cambia l’inquadratura in una scena d’azione e poi in un dialogo: il ritmo è una scelta.'},
+
+{id:'compositore',g:'suono',m:'C',nome:'Compositore',en:'Composer',
+ s:'Scrive la musica che dice allo spettatore cosa provare — o cosa sta per succedere.',
+ compiti:['Nella <i>spotting session</i> si decide con il regista dove entra e dove esce la musica.','Scrive temi e leitmotiv (musica associata a un personaggio o a un’idea).','Lavora spesso su un <i>temp track</i> (musica provvisoria) e su una versione del montaggio.','Distingue <b>musica diegetica</b> (esiste nella scena: una radio) da <b>extradiegetica</b> (solo per il pubblico).'],
+ come:'La musica può anticipare (un pericolo che non si vede), contraddire (musica allegra su una scena crudele) o spostare il punto di vista. Spesso un tema semplice funziona meglio: poche note, ma riconoscibili.',
+ ex:[['John Williams','il tema dello squalo in <i>Lo squalo</i> (1975) si basa su due note che si ripetono con tempo crescente: la minaccia anche senza vedere l’animale.'],
+ ['Ennio Morricone','con Sergio Leone componeva spesso prima delle riprese, e la musica veniva fatta ascoltare sul set per dare il ritmo all’azione (<i>C’era una volta il West</i>, 1968).'],
+ ['Nino Rota','compositore di Fellini e del <i>Padrino</i> (1972): melodie che sembrano canzoni popolari.']],
+ osserva:'Silenzia l’audio di una scena famosa: cosa perde?'},
+
+{id:'script',g:'set',m:'SE',nome:'Segretaria di edizione',en:'Script supervisor',
+ s:'La guardiana della continuità: ogni ripresa deve “raccordare” con le altre.',
+ compiti:['Annota posizione di oggetti, abiti, mani, direzione degli sguardi in ogni ripresa.','Controlla che i movimenti e il testo siano coerenti tra riprese diverse.','Scrive per il montatore un rapporto: durata, problemi, quale ciak è migliore.','Tiene il cronometro: sa quanto è lungo il film girato rispetto alla sceneggiatura.'],
+ come:'Una scena viene girata più volte da angoli diversi, magari in giorni diversi. Se nel primo piano l’attore tiene il bicchiere nella mano destra e nel piano medio nella sinistra, il montatore non può tagliare. La segretaria di edizione evita questi errori di raccordo.',
+ ex:[['Raccordo di movimento e sguardo','se un personaggio guarda a sinistra nel controcampo, l’altro deve guardare a destra: rispettare l’asse d’azione (regola dei 180°) è compito di regista e segretaria di edizione insieme.']],
+ osserva:'Cerca “errori di continuità” nei film: bicchieri che cambiano livello, orologi che cambiano ora. Sono prove del lavoro che nessuno vede.'}
+];
+
+/* Libertà dell'attore */
+const LIBERTA=[
+{k:'Rigido',t:'Parola per parola',d:'Il copione è legge: parole, pause e ritmo sono fissati. L’attore si concentra su intenzione e precisione. Utile quando il dialogo è musicale o la macchina e la coreografia sono millimetrici.',ex:'Aaron Sorkin e i suoi dialoghi serrati; i movimenti coreografati dei film di Wes Anderson.'},
+{k:'Guidato',t:'Obiettivo chiaro, strada libera',d:'Il regista dà un obiettivo (“vuoi convincerla ma non vuoi mostrarlo”) e l’attore sceglie come. Variazioni piccole sono accolte se non rompono i raccordi.',ex:'Il racconto più diffuso su <i>Taxi Driver</i> (1976): la scena dello specchio era indicata nella sceneggiatura come un momento in cui Travis parla da solo, e fu De Niro a riempirla di battute.'},
+{k:'Aperto',t:'Copione come punto di partenza',d:'Si prova con improvvisazione per trovare personaggi e scene; poi si fissa e si gira. L’improvvisazione serve a scrivere, non a cambiare in ripresa.',ex:'Mike Leigh: i suoi film (es. <i>Segreti e bugie</i>, 1996) nascono da mesi di prove improvvisate con gli attori, poi trasformate in copione.'},
+{k:'Improvvisato',t:'Solo una scaletta',d:'Esiste uno schema (scene e obiettivi), i dialoghi si inventano davanti alla camera. Si gira molto materiale e si cerca in montaggio. Si usa soprattutto per commedie e film “finti documentari”.',ex:'<i>This Is Spinal Tap</i> (1984) e i film di Christopher Guest: dialoghi inventati dagli attori su una traccia.'}
+];
+const PUO=['proporre sfumature di tono, ritmo e intenzione (anche tra un ciak e l’altro)','suggerire piccole azioni (un gesto con un oggetto, una pausa)','offrire una battuta alternativa — di solito a richiesta (“dammene una libera”)','reagire nel controcampo con la stessa intensità, anche se la camera non lo inquadra'];
+const NONPUO=['spostare il proprio mark: la camera e la luce sono calcolate su quel punto','cambiare gesti tra una ripresa e l’altra se non raccordano','modificare le battute che fanno da “stacco” all’altro attore, senza dirlo','cambiare la durata o il ritmo di una battuta: servirà identica nel montaggio'];
+const ATTORI_EX=[['Roy Scheider','secondo il racconto più diffuso, la battuta “Ci serve una barca più grande” de <i>Lo squalo</i> fu improvvisata.'],['Dustin Hoffman','in <i>Un uomo da marciapiede</i> (1969) la scena in cui sbatte la mano sul cofano di un taxi, secondo la tradizione, nacque da un’auto vera quasi entrata nel set.'],['Marlon Brando','in <i>Apocalypse Now</i> (1979) improvvisò gran parte dei monologhi di Kurtz, da attore formato nel Metodo.']];
+/* ===== INQUADRATURE ===== */
+// s = scala della figura, ty = spostamento verticale nel quadro (per il disegno)
+const SHOTS=[
+{id:'cll',ab:'CLL',nome:'Campo lunghissimo',en:'Extreme long shot',s:.11,ty:66,d:'L’ambiente domina e la persona è un puntino.',u:'Stabilire il luogo, la solitudine, la scala epica.',ex:'Lawrence d’Arabia (1962): figure minuscole nel deserto; i western di Sergio Leone.'},
+{id:'cl',ab:'CL',nome:'Campo lungo',en:'Long shot',s:.26,ty:45,d:'Il personaggio si legge appena, ma si capisce dove si trova.',u:'Mostrare il rapporto tra figura e ambiente.',ex:'John Ford nella Monument Valley (Sentieri selvaggi, 1956).'},
+{id:'cm',ab:'CM',nome:'Campo medio',en:'Medium long shot',s:.36,ty:24,d:'Figura intera con spazio intorno.',u:'Azione e movimento in un luogo riconoscibile.',ex:'Le scene di gruppo nei western e nei film di Kurosawa.'},
+{id:'fi',ab:'FI',nome:'Figura intera',en:'Full shot',s:.48,ty:6,d:'Dalla testa ai piedi.',u:'Gesto del corpo, camminata, coreografia.',ex:'I musical: Fred Astaire voleva il ballo ripreso a figura intera, senza tagli sul corpo.'},
+{id:'pa',ab:'PA',nome:'Piano americano',en:'Cowboy / medium full shot',s:.78,ty:-5,d:'Dalle ginocchia o dalle cosce in su. Nato nel western per mostrare la pistola alla cintura.',u:'Duelli, dialoghi in piedi, azione con le mani.',ex:'I duelli di Leone e dei western americani.'},
+{id:'pm',ab:'PM',nome:'Piano medio',en:'Medium shot',s:.95,ty:-6,d:'Dalla vita in su.',u:'È il “taglio” più usato per i dialoghi: si leggono volto e gesti.',ex:'Le conversazioni in qualsiasi dramma.'},
+{id:'mpp',ab:'MPP',nome:'Mezzo primo piano',en:'Medium close-up',s:1.3,ty:-4,d:'Dal petto in su.',u:'Dialoghi intimi, confronto tra due personaggi.',ex:'I controcampi dei film di Hitchcock.'},
+{id:'pp',ab:'PP',nome:'Primo piano',en:'Close-up',s:1.8,ty:-2,d:'Il viso occupa il quadro.',u:'Emozione, sguardo, pensiero. Il primo piano è lo strumento più forte del cinema sull’attore.',ex:'La passione di Giovanna d’Arco (Dreyer, 1928): quasi un film di soli primi piani.'},
+{id:'ppp',ab:'PPP',nome:'Primissimo piano',en:'Extreme close-up',s:4,ty:-38,d:'Un solo dettaglio del viso: occhi, bocca.',u:'Tensione estrema, intimità, minaccia.',ex:'Il triello finale di Il buono, il brutto, il cattivo (1966): occhi, mani, pistole.'},
+{id:'det',ab:'DET',nome:'Dettaglio',en:'Insert',s:0,ty:0,d:'Un oggetto o una parte del corpo: una chiave, un orologio, una mano.',u:'Indicare un elemento importante per la storia.',ex:'La chiave di Notorious (Hitchcock, 1946).'}
+];
+
+const ANGOLI=[
+{n:'Normale',en:'Eye level',d:'Macchina all’altezza degli occhi. È neutra: lo spettatore è alla pari del personaggio.',ex:'La maggior parte dei dialoghi. Ozu usava una macchina molto bassa, ma fissa, per tutto il film.'},
+{n:'Dall’alto',en:'High angle',d:'La macchina guarda in giù: il personaggio sembra piccolo, vulnerabile, schiacciato dall’ambiente.',ex:'Molti film noir.'},
+{n:'Dal basso',en:'Low angle',d:'La macchina guarda in su: il personaggio appare forte, imponente, minaccioso.',ex:'Quarto potere (1941): Welles inquadra dal basso e mostra i soffitti, cosa rara per l’epoca.'},
+{n:'Zenitale',en:'Top shot / overhead',d:'Dall’alto verticale, come uno sguardo da dio. Mappa lo spazio e riduce le persone a figure.',ex:'Psycho (1960): la scena dell’investigatore sulle scale.'},
+{n:'Inclinata (olandese)',en:'Dutch angle',d:'L’orizzonte è storto: disagio, instabilità, squilibrio psicologico.',ex:'Il terzo uomo (Carol Reed, 1949): angolazioni inclinate e ombre lunghe.'},
+{n:'Soggettiva',en:'Point of view (POV)',d:'La camera è gli occhi del personaggio. Lo spettatore vede ciò che vede lui.',ex:'L’apertura di Halloween (Carpenter, 1978).'},
+{n:'Sopra la spalla',en:'Over the shoulder',d:'Inquadra un personaggio da dietro la spalla dell’altro: crea intimità e legame nei dialoghi.',ex:'Il campo/controcampo classico.'}
+];
+
+const COMPOS=[
+{n:'Regola dei terzi',d:'Dividi il quadro in terzi: i punti di forza sono le intersezioni. Il soggetto un po’ fuori centro è più dinamico.',diagr:'terzi'},
+{n:'Aria di sguardo',d:'Se il personaggio guarda a destra, lascia più spazio a destra: lo sguardo “ha dove andare”. Poco spazio = oppressione.',diagr:'aria'},
+{n:'Simmetria e prospettiva centrale',d:'Un quadro simmetrico con punto di fuga al centro dà ordine, ossessione, freddezza.',ex:'Kubrick (i corridoi di Shining); Wes Anderson.'},
+{n:'Profondità: primo piano, medio, fondo',d:'Tre livelli di piano dentro la stessa inquadratura: lo spettatore legge relazioni senza tagli.',ex:'Quarto potere: Gregg Toland e la “profondità di campo” totale.'},
+{n:'Cornice nella cornice',d:'Porte, finestre o specchi inquadrano il personaggio, isolandolo o imprigionandolo.',ex:'Sentieri selvaggi: l’apertura e la chiusura dalla porta.'},
+{n:'Headroom',d:'Lo spazio sopra la testa: troppo poco soffoca, troppo fa sembrare il personaggio piccolo.',ex:'Nei primi piani si taglia spesso la fronte per intensità.'}
+];
+
+const GRAMM=[
+{n:'Regola dei 180°',d:'Tra due personaggi esiste un “asse” immaginario. Se la macchina resta sempre da un lato, le posizioni a schermo restano coerenti (chi sta a sinistra rimane a sinistra). Se attraversi l’asse, lo spettatore si disorienta.',diagr:'180'},
+{n:'Campo / controcampo',d:'Si alterna l’inquadratura di un personaggio e quella dell’altro. Funziona perché gli sguardi sono opposti e “si incontrano” nel montaggio.'},
+{n:'Master + coverage',d:'Si gira la scena intera in un’inquadratura ampia (master), poi si ripete da altre posizioni (medi, primi piani, dettagli): il materiale aggiuntivo si chiama coverage. È anche il motivo per cui gli attori devono ripetere identici.'},
+{n:'Campo di ambientamento',d:'<i>Establishing shot</i>: una prima inquadratura che mostra dove siamo, prima di entrare nella scena.'},
+{n:'Regola dei 30°',d:'Tra due inquadrature consecutive dello stesso soggetto, la camera deve cambiare di almeno 30° (o la dimensione deve cambiare molto), altrimenti si ha un “salto” (jump cut) fastidioso.'},
+{n:'Raccordo di sguardo',d:'Un personaggio guarda fuori campo: il taglio successivo mostra ciò che guarda. Lo spettatore collega i due piani (tecnica di base per costruire suspense).'}
+];
+
+const OTTICHE=[
+{n:'Grandangolo (14–28 mm)',d:'Campo largo, spazio che si dilata, linee che si allungano. Vicino al soggetto deforma. Profondità di campo ampia.',ex:'Spesso usato per ambienti e inquietudine.'},
+{n:'Normale (35–50 mm)',d:'Prospettiva vicina a quella dell’occhio. Neutro e naturale.',ex:'Si racconta che Hitchcock usasse spesso il 50 mm.'},
+{n:'Tele (85–200+ mm)',d:'“Schiaccia” i piani: lo sfondo sembra vicino e grande. Sfocatura dello sfondo, isolamento del soggetto, osservazione a distanza.',ex:'Kurosawa nelle battaglie di Sette samurai.'},
+{n:'Anamorfico',d:'Obiettivi che comprimono l’immagine orizzontalmente per ottenere un formato largo (2.39:1) con riflessi di luce allungati (flare).',ex:'Il formato “cinemascope”.'}
+];
+const FORMATI=[['1.33:1','Academy','Il cinema classico, quasi quadrato'],['1.85:1','Widescreen','Il formato più diffuso'],['2.39:1','Scope','Panoramico, epico, “da cinema”'],['1.43:1','IMAX 70 mm','Altissimo, immersivo (Nolan)']];
+
+/* ===== MOVIMENTI ===== */
+const MOVES=[
+{id:'fissa',n:'Camera fissa',en:'Static shot',ic:'fissa',how:'Camera su cavalletto, ferma.',eff:'Osservazione, controllo, tensione per immobilità: il movimento è tutto nel quadro.',ex:'Yasujirō Ozu: macchina bassa e ferma per tutto il film; Kubrick nei dialoghi più gelidi.'},
+{id:'pan',n:'Panoramica',en:'Pan',ic:'pan',how:'La macchina ruota orizzontalmente su un asse fisso (sul cavalletto).',eff:'Esplora lo spazio, segue un personaggio, collega due elementi.',ex:'Le panoramiche sul deserto nei western.'},
+{id:'tilt',n:'Inclinazione',en:'Tilt',ic:'tilt',how:'Rotazione verticale della macchina (su/giù).',eff:'Rivela l’altezza di qualcosa o di qualcuno, dal basso verso l’alto.',ex:'Una testa che si alza su un grattacielo: reveal della scala.'},
+{id:'dolly',n:'Carrellata avanti/indietro',en:'Dolly in / out',ic:'dolly',how:'La macchina su carrello (dolly) si avvicina o si allontana dal soggetto.',eff:'Push-in: ci si avvicina a un pensiero; pull-out: ci si distacca o si rivela l’ambiente. Cambia la prospettiva (parallasse).',ex:'Il “volto della meraviglia” di Spielberg: lenta carrellata in avanti su chi guarda qualcosa di straordinario (Incontri ravvicinati, E.T., Jurassic Park).'},
+{id:'track',n:'Carrellata laterale',en:'Tracking shot',ic:'track',how:'Il carrello corre su binari, parallelo al soggetto.',eff:'Accompagna un personaggio. Lo sfondo scorre con parallasse: sensazione di spazio reale.',ex:'I carrelli di Kubrick in Orizzonti di gloria (1957) nelle trincee.'},
+{id:'zoom',n:'Zoom',en:'Zoom',ic:'zoom',how:'Si cambia la lunghezza focale restando fermi.',eff:'Ingrandimento senza parallasse: tutto cresce insieme. Più “televisivo” o ansiogeno.',ex:'Lo zoom lento fu molto usato nel cinema degli anni ’70; l’apertura de Il padrino è spesso descritta come un lentissimo allargamento che rivela chi ascolta.'},
+{id:'dzoom',n:'Dolly zoom',en:'Vertigo effect',ic:'dzoom',how:'Carrello indietro e zoom avanti (o il contrario) in contemporanea: il soggetto resta uguale, lo sfondo si deforma.',eff:'Vertigine, shock, realizzazione improvvisa.',ex:'Vertigo (Hitchcock, 1958); la spiaggia di Lo squalo (1975); Quei bravi ragazzi.'},
+{id:'crane',n:'Gru / jib',en:'Crane / jib',ic:'crane',how:'La camera è su un braccio che sale, scende, ruota.',eff:'Sguardo che si stacca dai personaggi: respiro epico, rivelazione.',ex:'L’apertura de L’infernale Quinlan (Welles, 1958); le scene di folla di Via col vento.'},
+{id:'steadicam',n:'Steadicam',en:'Steadicam',ic:'steady',how:'Sistema che stabilizza la macchina portata dall’operatore, con un braccio a molle.',eff:'Fluida come un carrello ma libera di muoversi ovunque, anche tra le scale e sulle gambe.',ex:'Rocky (1976); Shining (1980); Quei bravi ragazzi (1990): l’entrata al Copacabana.'},
+{id:'hand',n:'Camera a mano',en:'Handheld',ic:'hand',how:'L’operatore regge la camera sulla spalla.',eff:'Realismo, urgenza, documentario; instabilità = realtà.',ex:'Salvate il soldato Ryan (1998); i film dei Dardenne.'},
+{id:'whip',n:'Panoramica a schiaffo',en:'Whip pan',ic:'whip',how:'Pan velocissima con sfocatura; spesso nasconde un taglio.',eff:'Energia, salto di tempo o di luogo, effetto comico.',ex:'Edgar Wright e Wes Anderson; Damien Chazelle in Whiplash (2014).'},
+{id:'rack',n:'Cambio di fuoco',en:'Rack focus',ic:'rack',how:'Il fuoco passa da un piano all’altro durante la ripresa.',eff:'Sposta l’attenzione dello spettatore da un elemento all’altro senza tagli.',ex:'Esempio tipico: il fuoco passa dalla pistola sul tavolo al volto di chi la guarda.'},
+{id:'long',n:'Piano sequenza',en:'Long take / one-shot',ic:'long',how:'Un’unica ripresa continua, a volte di minuti. Richiede coreografia perfetta di attori, camera e luci.',eff:'Immersione, realismo, tensione senza stacchi.',ex:'L’infernale Quinlan; il Copacabana di Quei bravi ragazzi; 1917 (finto piano sequenza con tagli nascosti).'},
+{id:'snorri',n:'Snorricam',en:'Snorricam',ic:'snorri',how:'La camera è fissata al corpo dell’attore, davanti a lui.',eff:'Sfondo che oscilla, personaggio fermo: disorientamento e ossessione.',ex:'Pi greco (Aronofsky, 1998); Requiem for a Dream.'}
+];
+
+/* Simulatore: modalità */
+const SIM=[
+{k:'pan',n:'Pan',desc:'Tutto il quadro scorre insieme, senza parallasse: la camera ruota ma non cambia posizione.',f:q=>{const x=-q*70;return{far:[1,x,0],mid:[1,x,0],sub:[1,x,0],near:[1,x,0]}}},
+{k:'tilt',n:'Tilt',desc:'Tutto sale o scende insieme: la camera ruota in verticale.',f:q=>{const y=q*45;return{far:[1,0,y],mid:[1,0,y],sub:[1,0,y],near:[1,0,y]}}},
+{k:'zoom',n:'Zoom',desc:'Tutti i piani ingrandiscono con lo stesso rapporto: nessuna parallasse, è una lente, non un movimento nello spazio.',f:(q,p)=>{const s=1+.6*p;return{far:[s,0,0],mid:[s,0,0],sub:[s,0,0],near:[s,0,0]}}},
+{k:'dolly',n:'Dolly in',desc:'La camera si avvicina: il primo piano cresce molto più dello sfondo. Questa è la parallasse: indica spostamento nello spazio.',f:(q,p)=>({far:[1+.12*p,0,0],mid:[1+.35*p,0,0],sub:[1+.6*p,0,0],near:[1+1.5*p,0,0]})},
+{k:'track',n:'Carrellata laterale',desc:'La camera scorre a lato: i piani vicini si muovono molto più di quelli lontani.',f:q=>({far:[1,-q*12,0],mid:[1,-q*38,0],sub:[1,-q*60,0],near:[1,-q*120,0]})},
+{k:'dz',n:'Dolly zoom',desc:'La camera si allontana mentre lo zoom avanza: il soggetto resta uguale, lo sfondo si avvicina e si gonfia. Effetto Vertigo.',f:(q,p)=>({far:[1+1.0*p,0,0],mid:[1+.55*p,0,0],sub:[1,0,0],near:[1-.35*p,0,0]})},
+{k:'crane',n:'Gru in salita',desc:'La camera sale: il primo piano scivola verso il basso più degli altri, la scena si apre in verticale.',f:q=>({far:[1,0,q*8],mid:[1,0,q*22],sub:[1,0,q*40],near:[1,0,q*80]})}
+];
+
+/* ===== LUCE ===== */
+const LUCE_CONC=[
+{id:'dura',n:'Luce dura e morbida',d:'Dura: sorgente piccola e diretta (sole, Fresnel): ombre nette, texture, tensione. Morbida: sorgente grande o diffusa (cielo coperto, softbox): ombre sfumate, volti più dolci. La morbidezza dipende dalla dimensione della sorgente rispetto al soggetto.'},
+{id:'dir',n:'Direzione della luce',d:'Frontale: piatta, poco contrasto. Laterale: scolpisce volume e texture. Controluce: silhouette e alone. Dall’alto: occhi in ombra, aria minacciosa. Dal basso: effetto horror. La direzione è già un significato.'},
+{id:'rapp',n:'Rapporto di luce, high-key e low-key',d:'Il rapporto tra luce chiave e riempimento (2:1, 4:1, 8:1…) decide il contrasto. <b>High-key</b>: poco contrasto, luminoso (commedia, musical). <b>Low-key</b>: ombre profonde (noir, thriller). Il <b>chiaroscuro</b> viene dalla pittura (Caravaggio).'},
+{id:'mot',n:'Luce motivata e practicals',d:'La luce sembra provenire da una fonte plausibile nella scena: una finestra, una lampada. I <b>practicals</b> sono lampade visibili in campo che fanno parte dell’illuminazione. Così la luce sembra “vera” anche se è costruita.'},
+{id:'ora',n:'Ora magica e luce naturale',d:'Il tramonto e l’alba hanno luce morbida, dorata, lunga. Dura poco: per questo i set “rubano” pochi minuti al giorno. Néstor Almendros e Terrence Malick usarono luce naturale in <i>I giorni del cielo</i> (1978).'},
+{id:'kelv',n:'Temperatura colore (Kelvin)',d:'Le sorgenti hanno colori diversi: tungsteno ≈ 3200 K (calda), luce diurna ≈ 5600 K (neutra), cielo coperto più azzurro. Mischiare fonti diverse crea contrasto cromatico (finestra azzurra e lampada calda) e racconta tempo e stato d’animo.'}
+];
+const STRUMENTI=[
+['Fresnel','Proiettore a lente con fascio regolabile: luce dura, direzionale.'],
+['HMI','Luce a scarica con temperatura diurna (5600 K), potente: sostituisce il sole.'],
+['LED','Pannelli leggeri, regolabili in colore e intensità, a basso consumo.'],
+['Softbox / china ball','Sorgenti ampie e morbide per ammorbidire i volti.'],
+['Bounce','Pannello bianco/argento che rimbalza la luce.'],
+['Bandiera (flag)','Pannello nero per togliere luce e creare ombra.'],
+['Diffusore (silk)','Tessuto che ammorbidisce la luce.'],
+['Gobo / cutter','Sagoma che proietta ombre (finestre, foglie).'],
+['Gel CTO / CTB','Filtri colorati: CTO scalda (da 5600 a 3200 K), CTB raffredda.'],
+['Negative fill','Pannello nero per scurire un lato del volto e aumentare il contrasto.']
+];
+const CASI=[
+{id:'padrino',n:'Il padrino — luce dall’alto',d:'Gordon Willis illuminava dall’alto con luce morbida: occhi nell’ombra, guance illuminate. In pratica: volto parzialmente nascosto = personaggio che nasconde qualcosa.',t:'Cerca: occhi in ombra nelle scene nello studio di Vito Corleone.'},
+{id:'barry',n:'Barry Lyndon — candele',d:'Kubrick e Alcott vollero girare a lume di candela: obiettivi f/0.7 e pellicola sensibile. Il risultato è luce morbida, calda e piatta, simile a un dipinto settecentesco.',t:'Cerca: scene di gioco d’azzardo e cena interne.'},
+{id:'rev',n:'The Revenant — luce naturale',d:'Lubezki girò con luce naturale, in finestre di tempo brevi. Poca luce artificiale, camere digitali molto sensibili: l’immagine ha un realismo ruvido.',t:'Cerca: la luce al tramonto sui volti nella neve.'},
+{id:'storaro',n:'Apocalypse Now — colore e fumo',d:'Vittorio Storaro lavora con un colore per ogni tema: fumo e arancione per il caos della guerra, verde della giungla, buio denso per Kurtz. Luce come linguaggio.',t:'Cerca: l’ingresso al tempio di Kurtz, con il volto di Brando in ombra.'},
+{id:'bladerunner',n:'Blade Runner 2049 — palette',d:'Roger Deakins usa grandi superfici di luce colorata: arancione sulla Las Vegas desolata, bianco/azzurro nella Los Angeles fredda. La luce definisce il luogo.',t:'Cerca: la scena nella Las Vegas arancione.'}
+];
+/* ===== GLOSSARIO, QUIZ, VISIONI ===== */
+const GLOSS=[
+['ADR','Ridoppiaggio in studio dei dialoghi (Automated Dialogue Replacement) quando la presa diretta è inutilizzabile.'],
+['Asse d’azione','La linea immaginaria tra due personaggi: la macchina non dovrebbe attraversarla (regola dei 180°).'],
+['Blocking','La coreografia di attori e camera in una scena: dove si muove chi e quando.'],
+['Boom','Asta con microfono tenuta sopra gli attori, fuori dall’inquadratura.'],
+['Call sheet','Foglio di servizio giornaliero: orari, scene, cast, luoghi, reparti.'],
+['Ciak','La lavagnetta (slate) con scena e numero di ripresa; si “batte” per sincronizzare audio e video. Anche: una ripresa.'],
+['Color grading','Correzione e stilizzazione del colore in post. Lo fa il colorist.'],
+['Coverage','Riprese aggiuntive di una scena da angoli diversi, per avere materiale in montaggio.'],
+['Cutaway','Inquadratura di qualcosa fuori dall’azione principale (un orologio, un volto), usata per tagliare o coprire.'],
+['Diegetico','Suono che esiste nel mondo della storia (una radio). Extradiegetico = solo per il pubblico (colonna sonora).'],
+['DIT','Digital Imaging Technician: gestisce dati, esposizione e LUT sul set digitale.'],
+['Dolly','Carrello su cui è montata la macchina da presa.'],
+['Dailies / giornalieri','Le riprese del giorno, riviste la sera da regista e produzione.'],
+['Fuori campo','Ciò che esiste nella scena ma non è inquadrato (o una voce non vista).'],
+['Foley','Rumori ricreati in studio e sincronizzati alle immagini (passi, vestiti, oggetti).'],
+['Gate check','Controllo del “gate” dell’obiettivo dopo una ripresa per assicurarsi che sia pulito.'],
+['Gobo','Sagoma messa davanti a una luce per proiettare forme di ombra.'],
+['Insert','Inquadratura di dettaglio di un oggetto, spesso girata a parte.'],
+['Jump cut','Taglio tra due inquadrature quasi uguali: sembra un salto nel tempo.'],
+['Kelvin (K)','Unità della temperatura colore: valori bassi = caldo, alti = freddo.'],
+['Leitmotiv','Tema musicale associato a un personaggio o a un’idea.'],
+['LUT','Look-Up Table: tabella che applica un look di colore.'],
+['Master','Inquadratura ampia che copre l’intera scena.'],
+['Match cut','Taglio tra due immagini simili per forma o movimento (l’osso e l’astronave di 2001).'],
+['Mark','Segno sul pavimento dove l’attore deve fermarsi per essere a fuoco e illuminato.'],
+['Montaggio parallelo','Alternare due azioni che accadono contemporaneamente in luoghi diversi.'],
+['Piano sequenza','Scena girata in una sola ripresa continua.'],
+['Practical','Lampada visibile nella scena che fa parte dell’illuminazione.'],
+['Rack focus','Cambio di fuoco durante la ripresa per spostare l’attenzione.'],
+['Raccordo','Continuità tra due inquadrature (posizione, sguardo, movimento).'],
+['Room tone','Registrazione del “silenzio” di un luogo, per riempire pause e tagli.'],
+['Shot list','Elenco delle inquadrature previste per una scena.'],
+['Shutter angle','Angolo dell’otturatore: a 180° e 24 fps il tempo di esposizione è 1/48 s.'],
+['Storyboard','Disegni sequenziali delle inquadrature previste.'],
+['Take','Una singola ripresa di un’inquadratura.'],
+['T-stop','Misura del diaframma basata sulla luce effettivamente trasmessa dall’obiettivo.'],
+['Temp track','Musica provvisoria usata in montaggio.'],
+['Gamma dinamica','Differenza tra le zone più scure e più chiare che una camera registra con dettaglio.'],
+['Profondità di campo','Distanza entro cui l’immagine appare a fuoco: ridotta con diaframmi aperti e teleobiettivi.'],
+['Parallasse','Spostamento apparente dei piani vicini rispetto a quelli lontani quando la camera si muove.'],
+['Presa diretta','Suono registrato durante le riprese.'],
+['Spotting','Riunione in cui si decide dove entra la musica.'],
+['Wrap','Fine delle riprese giornaliere o dell’intero film.']
+];
+
+const QUIZ=[
+{q:'Quale inquadratura mostra il personaggio dalle ginocchia in su?',o:['Piano americano','Campo medio','Primissimo piano','Figura intera'],c:0,e:'Il piano americano nacque nel western per mostrare la pistola alla cintura.'},
+{q:'Cosa stabilisce la regola dei 180°?',o:['La macchina resta da un solo lato dell’asse tra i personaggi','Ogni inquadratura dura al massimo 180 secondi','La macchina ruota di 180° tra due tagli','Il quadro è diviso in due metà'],c:0,e:'Così le posizioni a schermo restano coerenti: chi sta a sinistra rimane a sinistra.'},
+{q:'Qual è il criterio più importante nella “regola dei sei” di Walter Murch per scegliere un taglio?',o:['Emozione','Continuità dello spazio','Ritmo','Direzione dello sguardo'],c:0,e:'L’emozione pesa circa il 51%, più di tutti gli altri criteri.'},
+{q:'Che effetto ottieni con carrello indietro e zoom avanti in contemporanea?',o:['Dolly zoom (effetto Vertigo)','Panoramica a schiaffo','Rack focus','Tilt'],c:0,e:'Il soggetto resta uguale e lo sfondo si deforma: vertigine e shock (Vertigo, Lo squalo).'},
+{q:'A 24 fps con otturatore a 180°, quale tempo di esposizione ottieni?',o:['1/48 s','1/24 s','1/180 s','1/96 s'],c:0,e:'Il tempo è 1 / (fps × 360 / angolo) = 1/48 s.'},
+{q:'Cosa fa la luce di riempimento (fill)?',o:['Ammorbidisce le ombre create dalla chiave','Crea l’alone dietro il soggetto','Illumina lo sfondo','Colora la scena'],c:0,e:'Più il fill è forte, più il rapporto di contrasto è basso.'},
+{q:'Quale temperatura colore corrisponde alla luce diurna?',o:['≈ 5600 K','≈ 3200 K','≈ 1800 K','≈ 9000 K'],c:0,e:'3200 K è il tungsteno (caldo); 5600 K è la luce diurna.'},
+{q:'Chi si occupa della continuità tra le riprese?',o:['Segretaria di edizione','Gaffer','Fonico','Aiuto regista'],c:0,e:'Annota posizioni, sguardi, oggetti, così le riprese raccordano in montaggio.'},
+{q:'Che effetto ha un teleobiettivo (200 mm) sullo spazio?',o:['Schiaccia i piani e avvicina lo sfondo','Dilata lo spazio','Crea più profondità di campo','Non cambia lo spazio'],c:0,e:'Il tele comprime la prospettiva e sfoca lo sfondo.'},
+{q:'Cosa fa un gaffer?',o:['Capo elettricista: realizza il piano luci del DOP','Muove il carrello','Registra l’audio','Cura i costumi'],c:0,e:'Il key grip, invece, è il capo dei macchinisti.'},
+{q:'Cos’è la Steadicam?',o:['Sistema che stabilizza la macchina portata dall’operatore','Un tipo di gru','Un obiettivo grandangolare','Una luce a LED'],c:0,e:'Inventata da Garrett Brown negli anni ’70, usata in Rocky e Shining.'},
+{q:'Perché un attore non può cambiare liberamente il copione in una scena girata più volte?',o:['Perché le riprese devono raccordare tra loro in montaggio','Perché lo vieta la legge','Perché il pubblico non se ne accorge','Perché il microfono non registra'],c:0,e:'Master, medi e primi piani devono essere identici in azione e battute.'},
+{q:'Chi sfruttò la profondità di campo totale in Quarto potere?',o:['Gregg Toland','Gordon Willis','Roger Deakins','Vittorio Storaro'],c:0,e:'Toland, con Welles, mantenne a fuoco primo piano e fondo.'},
+{q:'A cosa serve in genere un angolo inclinato (olandese)?',o:['Dare senso di squilibrio e disagio','Mostrare potere','Esprimere calma','Imitare lo sguardo del personaggio'],c:0,e:'Esempio classico: Il terzo uomo (1949).'},
+{q:'In 1917 l’effetto di un unico piano sequenza è ottenuto…',o:['Nascondendo i tagli (con buio, passaggi e movimenti)','Con una sola ripresa vera di due ore','Con la computer grafica per ogni scena','Girando tutto con una gru'],c:0,e:'I tagli sono nascosti in momenti di oscurità o dietro oggetti.'},
+{q:'Qual è la funzione del boom?',o:['Registrare i dialoghi tenendo il microfono vicino agli attori','Muovere il carrello','Illuminare l’attore','Segnare il ciak'],c:0,e:'Il microfonista lo tiene sopra l’attore, fuori campo.'}
+];
+
+const FILMS=[
+{id:'psycho',t:'Psycho',y:1960,r:'Alfred Hitchcock',w:'La scena della doccia: conta i tagli. Nota che il coltello non si vede mai penetrare il corpo. Il montaggio fa il lavoro.'},
+{id:'kane',t:'Quarto potere',y:1941,r:'Orson Welles, fotografia di Gregg Toland',w:'Profondità di campo: primo piano, medio e fondo tutti nitidi. Soffitti visibili, angoli bassi.'},
+{id:'gbu',t:'Il buono, il brutto, il cattivo',y:1966,r:'Sergio Leone, fotografia di Tonino Delli Colli',w:'Il triello finale: alternanza di campi lunghissimi e primissimi piani degli occhi; la musica di Morricone accelera il montaggio.'},
+{id:'godfather',t:'Il padrino',y:1972,r:'Francis Ford Coppola, fotografia di Gordon Willis',w:'La scena d’apertura con Bonasera: il movimento lento, la luce dall’alto, gli occhi in ombra.'},
+{id:'jaws',t:'Lo squalo',y:1975,r:'Steven Spielberg',w:'La scena in spiaggia con Brody: cerca il dolly zoom. Quanto si vede dello squalo?'},
+{id:'shining',t:'Shining',y:1980,r:'Stanley Kubrick, Steadicam di Garrett Brown',w:'Il triciclo di Danny nei corridoi: macchina bassa, fluida. Simmetria e prospettiva centrale.'},
+{id:'barry',t:'Barry Lyndon',y:1975,r:'Stanley Kubrick, fotografia di John Alcott',w:'Le scene a lume di candela: la luce morbida, i colori caldi, le ombre dolci.'},
+{id:'goodfellas',t:'Quei bravi ragazzi',y:1990,r:'Martin Scorsese, fotografia di Michael Ballhaus',w:'L’ingresso al Copacabana: piano sequenza con Steadicam. Chi guida lo sguardo?'},
+{id:'1917',t:'1917',y:2019,r:'Sam Mendes, fotografia di Roger Deakins',w:'Il finto piano sequenza: prova a trovare i tagli nascosti. La scena notturna del villaggio in fiamme.'},
+{id:'thirdman',t:'Il terzo uomo',y:1949,r:'Carol Reed, fotografia di Robert Krasker',w:'Angoli inclinati, ombre lunghe, la scena nelle fogne: l’espressionismo luministico.'}
+];
+
+const PERCORSO=[
+['ruoli','Capisci chi fa cosa','Parti dai ruoli: regista, direttore della fotografia, attori.'],
+['immagine','Impara i piani e la grammatica','Campi, piani, angoli, regola dei 180°.'],
+['movimenti','Muovi la macchina','Dolly, Steadicam, gru: prova il simulatore.'],
+['luce','Leggi la luce','Chiave, riempimento, controluce, Kelvin.'],
+['ripasso','Guarda con occhio tecnico','Una visione guidata, un quiz, il glossario.']
+];
+/* ===== APP ===== */
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const LS='dlm.done.v1';
+let DONE=new Set();try{DONE=new Set(JSON.parse(localStorage.getItem(LS)||'[]'))}catch(e){}
+const save=()=>{try{localStorage.setItem(LS,JSON.stringify([...DONE]))}catch(e){}};
+const ALLIDS=[...ROLES.map(r=>'r:'+r.id),...SHOTS.map(s=>'s:'+s.id),...MOVES.map(m=>'m:'+m.id),...LUCE_CONC.map(l=>'l:'+l.id),...CASI.map(c=>'l:'+c.id),...FILMS.map(f=>'f:'+f.id)];
+const CHEV='<svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>';
+const REDUCED=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+function markBtn(id,a='Segna come studiato',b='✓ Studiato'){const on=DONE.has(id);return `<button class="mark ${on?'on':''}" data-done="${id}" data-a="${a}" data-b="${b}">${on?b:a}</button>`}
+function count(prefix){const ids=ALLIDS.filter(i=>i.startsWith(prefix));return ids.filter(i=>DONE.has(i)).length+'/'+ids.length}
+function progress(){
+  const n=ALLIDS.filter(i=>DONE.has(i)).length,p=Math.round(n/ALLIDS.length*100);
+  $('#pct').textContent=p+'% studiato';$('#barfill').style.width=p+'%';
+  $$('[data-count]').forEach(el=>el.textContent=count(el.dataset.count));
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-done]');if(!b)return;
+  const id=b.dataset.done;DONE.has(id)?DONE.delete(id):DONE.add(id);save();
+  const on=DONE.has(id);b.classList.toggle('on',on);b.textContent=on?b.dataset.b:b.dataset.a;
+  const d=b.closest('details');if(d)d.classList.toggle('done',on);progress();
+});
+
+/* ---------- Navigazione ---------- */
+const TABS=['inizio','ruoli','immagine','movimenti','luce','ripasso'];let CUR='inizio';
+function show(t,fromHash){
+  if(!TABS.includes(t))t='inizio';CUR=t;
+  $$('.tab').forEach(x=>x.classList.toggle('on',x.id==='t-'+t));
+  $$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+  if(!fromHash){try{history.replaceState(null,'','#'+t)}catch(e){try{location.hash=t}catch(_){}}}
+  window.scrollTo(0,0);
+  if(t!=='movimenti')simPause();else if(!REDUCED)simPlay();
+}
+$('#nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.t)});
+addEventListener('hashchange',()=>show(location.hash.slice(1),true));
+
+/* ---------- Figure e scene SVG ---------- */
+const FIG=`<g><rect x="29" y="108" width="19" height="80" rx="4" fill="#2a2a38"/><rect x="52" y="108" width="19" height="80" rx="4" fill="#2a2a38"/><rect x="26" y="184" width="24" height="8" rx="3" fill="#15151b"/><rect x="50" y="184" width="24" height="8" rx="3" fill="#15151b"/>
+<rect x="16" y="48" width="12" height="62" rx="6" fill="#3d5f85"/><rect x="72" y="48" width="12" height="62" rx="6" fill="#3d5f85"/><circle cx="22" cy="114" r="6" fill="#d9b99b"/><circle cx="78" cy="114" r="6" fill="#d9b99b"/>
+<path d="M27 48 Q50 40 73 48 L76 110 H24 Z" fill="#4a73a3"/><rect x="44" y="36" width="12" height="12" fill="#cfae8f"/>
+<circle cx="50" cy="24" r="16" fill="#dcbd9f"/><path d="M34 21 Q50 4 66 21 Q60 12 50 12 Q40 12 34 21Z" fill="#3a2a20"/>
+<circle cx="44" cy="25" r="1.8" fill="#1a1410"/><circle cx="56" cy="25" r="1.8" fill="#1a1410"/><path d="M45 33 Q50 36 55 33" stroke="#7a4f3a" stroke-width="1.4" fill="none"/></g>`;
+
+function sceneSVG(id){
+  let trees='';for(let i=0,x=-380;x<620;x+=48,i++){trees+=`<rect x="${x-2}" y="${118+(i%2)*3}" width="4" height="18" fill="#3a2a1d"/><circle cx="${x}" cy="${112+(i%2)*3}" r="${16+(i%3)*3}" fill="${i%2?'#2c6a45':'#245a3a'}"/>`}
+  let tufts='';for(let x=-400;x<640;x+=22){tufts+=`<path d="M${x} 178 l4 -13 l4 13 l4 -9 l4 9z" fill="#2c5a3b"/>`}
+  return `<svg viewBox="0 0 320 200" id="${id}" role="img" aria-label="Scena di prova con montagne, alberi, personaggio e primo piano" style="overflow:hidden">
+<defs><linearGradient id="${id}sky" x1="0" y1="0" x2="0" y2="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(0,-60) scale(1,1)"><stop offset="0" stop-color="#16243a"/><stop offset=".6" stop-color="#3b5069"/><stop offset="1" stop-color="#e0a057"/></linearGradient></defs>
+<g id="${id}-far"><rect x="-500" y="-400" width="1320" height="620" fill="url(#${id}sky)"/><circle cx="236" cy="96" r="14" fill="#ffd89a"/><polygon points="-500,142 -400,92 -310,128 -220,80 -120,122 -30,86 60,128 150,82 240,124 320,90 410,128 500,96 600,132 700,142 700,300 -500,300" fill="#33465e"/><polygon points="-500,150 -380,118 -260,142 -120,112 20,144 160,116 300,146 440,118 600,148 700,150 700,300 -500,300" fill="#40597a" opacity=".9"/></g>
+<g id="${id}-mid"><path d="M-500 152 Q-250 124 0 146 T500 138 T700 150 V320 H-500Z" fill="#274a35"/>${trees}</g>
+<g id="${id}-sub"><ellipse cx="160" cy="172" rx="24" ry="4.5" fill="rgba(0,0,0,.4)"/><g transform="translate(132 66) scale(.55)">${FIG}</g></g>
+<g id="${id}-near"><rect x="-500" y="176" width="1320" height="400" fill="#17291f"/>${tufts}<circle cx="24" cy="186" r="26" fill="#112218"/><circle cx="300" cy="190" r="30" fill="#112218"/></g>
+<rect x="0" y="0" width="320" height="200" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="1"/></svg>`;
+}
+function setLayer(id,n,s,tx,ty,blur){const el=document.getElementById(id+'-'+n);if(!el)return;el.setAttribute('transform',`translate(${tx.toFixed(2)} ${ty.toFixed(2)}) translate(160 100) scale(${s.toFixed(3)}) translate(-160 -100)`);if(blur!==undefined)el.style.filter=blur>.3?`blur(${blur.toFixed(2)}px)`:'none'}
+
+/* ---------- INIZIO ---------- */
+function renderInizio(){
+  const fasi=[['Sviluppo','Idea, soggetto, sceneggiatura, finanziamenti'],['Preproduzione','Cast, sopralluoghi, storyboard, piano'],['Riprese','Il set: luci, camera, attori'],['Post','Montaggio, suono, musica, colore']];
+  const giornata=[
+   ['Call sheet','L’aiuto regista distribuisce l’ordine della giornata: scene, orari, reparti.'],
+   ['Blocking','Il regista prova la scena con gli attori, spesso anche senza camera: chi si muove dove.'],
+   ['Inquadratura','Regista e direttore della fotografia scelgono posizione, obiettivo, movimento.'],
+   ['Luci e macchina','Gaffer e macchinisti montano luci, binari, carrello. È la parte più lunga.'],
+   ['Prova per la camera','Attori, operatore e “focus puller” provano il movimento e il fuoco.'],
+   ['I comandi','“Silenzio” → parte il suono → parte la macchina → ciak → “Azione!”.'],
+   ['Ripresa e controllo','“Stop”. Si rivede: “buona” o “ancora una”. Si ripete finché tutto raccorda.'],
+   ['Coverage','Si ripete la scena da altre inquadrature: gli attori devono ripetere identici.'],
+   ['Wrap','Fine giornata: giornalieri, backup dei dati, ordine per il giorno dopo.']
+  ];
+  $('#t-inizio').innerHTML=`
+  <div class="hero"><h1>Dietro la Macchina</h1><p>Il cinema visto dal set: ruoli, inquadrature, movimenti di macchina, luce. Per imparare a guardare un film come lo guarda chi lo fa.</p></div>
+  <div class="sub">Come nasce un film</div>
+  <div class="phases">${fasi.map(f=>`<div><b>${f[0]}</b>${f[1]}</div>`).join('')}</div>
+  <div class="sub">Una giornata sul set</div>
+  <div class="card pad">${giornata.map((s,i)=>`<div class="step"><div class="n">${i+1}</div><div><p><b>${s[0]}</b></p><p style="color:var(--mu)">${s[1]}</p></div></div>`).join('')}</div>
+  <div class="sub">Percorso consigliato</div>
+  <div class="card pad">${PERCORSO.map((p,i)=>`<div class="step"><div class="n">${i+1}</div><div><p><b>${p[1]}</b></p><p style="color:var(--mu)">${p[2]}</p><button class="btn ghost" data-go="${p[0]}" style="margin-top:6px;padding:7px 12px;font-size:14px">Apri</button></div></div>`).join('')}</div>
+  <p class="cap" style="margin-top:14px">Alcuni aneddoti dei set sono riportati come comunemente raccontati: per le fonti precise, controlla sempre libri e interviste dei protagonisti.</p>`;
+  $('#t-inizio').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)show(b.dataset.go)});
+}
+
+/* ---------- RUOLI ---------- */
+let ROLEG='tutti';
+function roleCard(r){
+  const on=DONE.has('r:'+r.id);
+  return `<details class="card ${on?'done':''}"><summary><div class="mono">${r.m}</div><div class="t"><b>${r.nome}</b><small>${r.en} — ${r.s}</small></div>${CHEV}</summary><div class="body">
+  <h4>Cosa fa</h4><ul>${r.compiti.map(c=>`<li>${c}</li>`).join('')}</ul>
+  <h4>Come lavora davvero</h4><p>${r.come}</p>
+  <h4>Esempi dai maestri</h4>${r.ex.map(e=>`<div class="ex"><b>${e[0]}</b> — ${e[1]}</div>`).join('')}
+  <div class="tip"><b>Guarda con occhio tecnico.</b> ${r.osserva}</div>${markBtn('r:'+r.id)}</div></details>`;
+}
+function renderRoleList(){
+  const list=ROLES.filter(r=>ROLEG==='tutti'||r.g===ROLEG);
+  $('#rolelist').innerHTML=list.map(roleCard).join('');
+  $$('#rolechips .chip').forEach(c=>c.classList.toggle('on',c.dataset.g===ROLEG));
+}
+function renderRuoli(){
+  $('#t-ruoli').innerHTML=`<h2 class="h2">Chi fa cosa</h2><p class="lead">Dodici ruoli chiave. Apri una scheda, leggi gli esempi, poi segnala quando l’hai capita. <b data-count="r:" style="color:var(--ac)"></b> studiati.</p>
+  <div class="chips" id="rolechips">${GROUPS.map(g=>`<button class="chip" data-g="${g[0]}">${g[1]}</button>`).join('')}</div>
+  <div id="rolelist"></div>
+  <h2 class="h2" style="margin-top:34px">Gli attori: copione e libertà</h2>
+  <p class="lead">Quanto può inventare un attore? Dipende dal regista, dal tipo di film e da una questione molto tecnica: i raccordi.</p>
+  <div class="seg" id="libseg">${LIBERTA.map((l,i)=>`<button data-i="${i}">${l.k}</button>`).join('')}</div>
+  <div class="card pad" id="libpanel"></div>
+  <div class="grid2">
+   <div class="card pad"><div class="sub" style="margin-top:0;color:var(--ac2)">Cosa può proporre</div><ul style="margin:0;padding-left:18px">${PUO.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+   <div class="card pad"><div class="sub" style="margin-top:0;color:var(--rd)">Cosa non può cambiare</div><ul style="margin:0;padding-left:18px">${NONPUO.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+  </div>
+  <div class="card pad"><div class="sub" style="margin-top:0">Perché? Master e coverage</div><p style="margin:0">Una scena si gira più volte: prima ampia (master), poi dai due lati, poi primi piani. In montaggio si taglia tra tutte queste riprese, quindi ogni gesto e ogni battuta devono ripetersi uguali. L’improvvisazione libera funziona quando si gira poco e si cerca in montaggio; con una macchina complessa o una scena costosa è un rischio.</p></div>
+  <div class="sub">Recitare per la camera</div>
+  <div class="card pad"><ul style="margin:0;padding-left:18px">
+   <li><b>Piccolo è grande.</b> In primo piano ogni microespressione si vede: il gesto teatrale è troppo.</li>
+   <li><b>Hit the mark.</b> Raggiungere il segno a terra senza guardarlo: è il punto illuminato e a fuoco.</li>
+   <li><b>Linea di sguardo.</b> Si guarda un punto vicino alla camera (l’altro attore o il suo sostituto), non l’obiettivo.</li>
+   <li><b>Ripetere identico.</b> Stessa mano, stesso gesto sulle stesse parole, a ogni ripresa.</li>
+   <li><b>Dare tutto nel controcampo.</b> Anche fuori campo, l’attore dà all’altro la reazione piena.</li>
+   <li><b>Obiettivi, non risultati.</b> “Voglio convincerla” funziona meglio di “sono triste”.</li></ul></div>
+  <div class="sub">Esempi di improvvisazione (secondo la tradizione)</div>
+  ${ATTORI_EX.map(e=>`<div class="ex"><b>${e[0]}</b> — ${e[1]}</div>`).join('')}`;
+  $('#rolechips').addEventListener('click',e=>{const c=e.target.closest('.chip');if(c){ROLEG=c.dataset.g;renderRoleList();progress()}});
+  renderRoleList();
+  const lib=i=>{const l=LIBERTA[i];$$('#libseg button').forEach((b,k)=>b.classList.toggle('on',k===i));$('#libpanel').innerHTML=`<h3 style="font-size:19px">${l.t}</h3><p>${l.d}</p><div class="ex"><b>Esempio</b> — ${l.ex}</div>`};
+  $('#libseg').addEventListener('click',e=>{const b=e.target.closest('button');if(b)lib(+b.dataset.i)});lib(1);
+}
+/* ---------- IMMAGINE ---------- */
+function shotSVG(s){
+  let inner,bg='';
+  if(s.id==='det'){
+    inner=`<g transform="translate(80 54)" fill="#e9a23b"><circle cx="0" cy="-24" r="15" fill="none" stroke="#e9a23b" stroke-width="6"/><rect x="-3.5" y="-9" width="7" height="48" rx="2"/><rect x="3.5" y="24" width="14" height="6"/><rect x="3.5" y="12" width="10" height="6"/></g>`;
+    bg='<rect width="160" height="100" fill="#1c1713"/>';
+  }else{
+    const feet=s.ty+190*s.s;
+    bg=`<rect width="160" height="100" fill="url(#shsky)"/>`;
+    if(s.s<.3)bg+=`<polygon points="0,${feet-16} 22,${feet-34} 44,${feet-18} 70,${feet-40} 98,${feet-18} 126,${feet-36} 160,${feet-16} 160,100 0,100" fill="#33465e"/>`;
+    if(feet<100)bg+=`<rect x="0" y="${feet-(s.s<.3?12:5)}" width="160" height="100" fill="#26422f"/>`;
+    inner=`<g transform="translate(80 ${s.ty}) scale(${s.s}) translate(-50 0)">${FIG}</g>`;
+  }
+  return `<svg viewBox="0 0 160 100" role="img" aria-label="${s.nome}"><defs><linearGradient id="shsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d2c42"/><stop offset="1" stop-color="#8a6a4a"/></linearGradient></defs>${bg}${inner}<rect x=".5" y=".5" width="159" height="99" fill="none" stroke="rgba(255,255,255,.25)"/></svg>`;
+}
+function dTerzi(){return `<svg viewBox="0 0 160 100"><rect width="160" height="100" fill="#14110e"/><g stroke="rgba(255,255,255,.35)"><path d="M53.3 0V100M106.7 0V100M0 33.3H160M0 66.7H160"/></g><circle cx="106.7" cy="33.3" r="9" fill="#e9a23b"/><text x="106.7" y="55" fill="#efe8da" font-size="7" text-anchor="middle">punto di forza</text></svg>`}
+function dAria(){return `<svg viewBox="0 0 160 100"><rect width="160" height="100" fill="#14110e"/><circle cx="50" cy="50" r="22" fill="#dcbd9f"/><path d="M70 48 l8 5 l-8 3z" fill="#b08868"/><path d="M82 50 H146" stroke="#e9a23b" stroke-width="2" stroke-dasharray="4 3"/><path d="M146 50 l-6 -4 v8z" fill="#e9a23b"/><text x="115" y="40" fill="#e9a23b" font-size="8" text-anchor="middle">aria di sguardo</text></svg>`}
+function d180(){return `<svg viewBox="0 0 200 140"><rect width="200" height="140" fill="#14110e"/><rect x="0" y="0" width="200" height="64" fill="rgba(208,88,63,.14)"/><text x="100" y="22" fill="#d0583f" font-size="9" text-anchor="middle">lato da non attraversare ✕</text>
+<path d="M10 70 H190" stroke="#e9a23b" stroke-dasharray="5 4"/><text x="186" y="64" fill="#e9a23b" font-size="8" text-anchor="end">asse d’azione</text>
+<circle cx="64" cy="70" r="9" fill="#4a73a3"/><text x="64" y="73" font-size="8" fill="#fff" text-anchor="middle">A</text><circle cx="136" cy="70" r="9" fill="#d9a05b"/><text x="136" y="73" font-size="8" fill="#14110e" text-anchor="middle">B</text>
+<g fill="#efe8da"><path d="M64 118 l-6 8 h12z"/><path d="M136 118 l-6 8 h12z"/><path d="M100 126 l-6 8 h12z"/></g><g stroke="rgba(239,232,218,.4)"><path d="M64 118 L64 80 M136 118 L136 80 M100 126 L72 78 M100 126 L128 78"/></g></svg>`}
+const DG={terzi:dTerzi,aria:dAria,'180':d180};
+
+function renderImmagine(){
+  const T=$('#t-immagine');
+  T.innerHTML=`<h2 class="h2">L’immagine</h2><p class="lead">Quanto sta vicino la camera, da dove guarda, cosa c’è nel quadro: tutto è una scelta di regia e di direzione della fotografia.</p>
+  <div class="sub">Piani e campi <span class="pill" data-count="s:"></span></div>
+  <div class="fig" id="shotfig"></div>
+  <input type="range" class="range" id="shotrange" min="0" max="9" step="1" value="4" aria-label="Scala dell'inquadratura">
+  <div class="kv"><span>Lontano</span><span>Vicino</span></div>
+  <div class="chips" id="shotchips">${SHOTS.map((s,i)=>`<button class="chip" data-i="${i}">${s.ab}</button>`).join('')}</div>
+  <div class="card pad" id="shotinfo"></div>
+
+  <div class="sub">Angolazioni</div>
+  ${ANGOLI.map(a=>`<div class="card pad"><b style="font:700 17px var(--ff)">${a.n}</b> <span class="pill">${a.en}</span><p>${a.d}</p><div class="ex"><b>Esempio</b> — ${a.ex}</div></div>`).join('')}
+
+  <div class="sub">Composizione</div>
+  ${COMPOS.map(c=>`<div class="card"><div class="pad">${c.diagr?`<div class="fig" style="margin-bottom:10px">${DG[c.diagr]()}</div>`:''}<b style="font:700 17px var(--ff)">${c.n}</b><p>${c.d}</p>${c.ex?`<div class="ex"><b>Esempio</b> — ${c.ex}</div>`:''}</div></div>`).join('')}
+
+  <div class="sub">Grammatica dell’inquadratura</div>
+  ${GRAMM.map(c=>`<div class="card"><div class="pad">${c.diagr?`<div class="fig" style="margin-bottom:10px">${DG[c.diagr]()}</div>`:''}<b style="font:700 17px var(--ff)">${c.n}</b><p>${c.d}</p></div></div>`).join('')}
+
+  <div class="sub">Obiettivi: focale, fuoco, sfondo</div>
+  <p class="lead">Il soggetto resta sempre della stessa dimensione nel quadro: cambia quanto la camera deve stare vicina o lontana. Muovi i cursori e guarda cosa succede allo sfondo.</p>
+  <div class="fig" id="lensfig">${sceneSVG('ls')}</div>
+  <div class="kv" style="margin-top:8px"><span>Obiettivo</span><b id="lensmm"></b></div>
+  <input type="range" class="range" id="lensrange" min="0" max="7" step="1" value="4" aria-label="Lunghezza focale">
+  <div class="kv"><span>Diaframma</span><b id="aprlbl"></b></div>
+  <input type="range" class="range" id="aprrange" min="0" max="7" step="1" value="2" aria-label="Diaframma">
+  <div class="card pad"><p id="lenstxt" style="margin:0"></p></div>
+  ${OTTICHE.map(o=>`<div class="card pad"><b style="font:700 17px var(--ff)">${o.n}</b><p>${o.d}</p><div class="ex"><b>Nota</b> — ${o.ex}</div></div>`).join('')}
+
+  <div class="sub">Formati: il rapporto d’aspetto</div>
+  <div class="card pad"><div style="display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end">${FORMATI.map(f=>{const r=parseFloat(f[0]);return `<div style="text-align:center;font-size:12px;color:var(--mu)"><div style="width:${Math.round(34*r)}px;height:34px;border:2px solid var(--ac);border-radius:3px;margin:0 auto 4px"></div><b style="color:var(--tx)">${f[0]}</b><br>${f[1]}<br><span style="font-size:11px">${f[2]}</span></div>`}).join('')}</div></div>`;
+
+  const sv=i=>{const s=SHOTS[i];$('#shotfig').innerHTML=shotSVG(s);$('#shotrange').value=i;
+    $$('#shotchips .chip').forEach((c,k)=>c.classList.toggle('on',k===i));
+    $('#shotinfo').innerHTML=`<b style="font:700 20px var(--ff)">${s.nome}</b> <span class="pill">${s.ab}</span><div class="cap" style="margin:2px 0 8px">${s.en}</div><p>${s.d}</p><h4 style="margin:12px 0 2px;font:600 12px var(--fb);letter-spacing:.12em;text-transform:uppercase;color:var(--ac)">Quando si usa</h4><p style="margin:0">${s.u}</p><div class="ex"><b>Esempio</b> — ${s.ex}</div>${markBtn('s:'+s.id)}`;progress()};
+  $('#shotrange').addEventListener('input',e=>sv(+e.target.value));
+  $('#shotchips').addEventListener('click',e=>{const c=e.target.closest('.chip');if(c)sv(+c.dataset.i)});sv(4);
+
+  const MM=[14,18,24,35,50,85,135,200],AP=[1.4,2,2.8,4,5.6,8,11,16];
+  const lens=()=>{const mm=MM[+$('#lensrange').value],N=AP[+$('#aprrange').value],d=.12*mm;
+    const fov=2*Math.atan(24.89/(2*mm))*180/Math.PI;
+    const far=Math.max(.3,d/(d+30)/.2),mid=Math.max(.35,d/(d+12)/.35),near=Math.min(3,d/(d-1.2>.4?d-1.2:.4));
+    const b=Math.min(7,.1*mm/N);
+    setLayer('ls','far',far,0,0,b);setLayer('ls','mid',mid,0,0,b*.6);setLayer('ls','sub',1,0,0,0);setLayer('ls','near',near,0,0,Math.min(7,b*1.2));
+    $('#lensmm').textContent=mm+' mm · angolo ≈ '+Math.round(fov)+'°';$('#aprlbl').textContent='f/'+N;
+    const cat=mm<=24?'Grandangolo: la camera sta vicina al soggetto, lo sfondo sembra lontano e piccolo, il primo piano si ingrandisce, e tutto è più a fuoco.':mm<=50?'Obiettivo “normale”: prospettiva vicina a quella dell’occhio.':mm<=85?'Medio tele: lo sfondo si avvicina e comincia a sfocare, ideale per i ritratti.':'Tele: i piani si schiacciano, lo sfondo sembra enorme e vicino al soggetto, sfocatura forte.';
+    const dof=b<1?'Profondità di campo ampia: quasi tutto è nitido.':b<3.5?'Profondità di campo media.':'Profondità di campo ridotta: il soggetto si stacca dallo sfondo sfocato.';
+    $('#lenstxt').innerHTML=`<b>${cat}</b><br>${dof} (Diaframma più aperto = numero f più basso = meno profondità di campo.)`};
+  $('#lensrange').addEventListener('input',lens);$('#aprrange').addEventListener('input',lens);lens();
+}
+
+/* ---------- MOVIMENTI ---------- */
+const cam=(x,y,r=0)=>`<g transform="translate(${x} ${y}) rotate(${r})"><rect x="-10" y="-7" width="15" height="14" rx="2.5"/><path d="M5 -3.5 L13 -7 V7 L5 3.5z"/></g>`;
+const arr=(d,hx,hy,hr)=>`<path d="${d}"/><path d="M0 0l-6 -4v8z" fill="currentColor" stroke="none" transform="translate(${hx} ${hy}) rotate(${hr})"/>`;
+const ICONS={
+ fissa:()=>cam(34,32)+'<circle cx="92" cy="32" r="7" stroke-dasharray="2 2"/><path d="M48 32H84" stroke-dasharray="2 3"/>',
+ pan:()=>cam(34,32)+arr('M58 14 A24 24 0 0 1 58 50',58,50,150)+'<circle cx="92" cy="22" r="5"/><circle cx="92" cy="42" r="5"/>',
+ tilt:()=>cam(30,42,-35)+arr('M74 52 V14',74,14,-90)+'<rect x="88" y="10" width="14" height="42" rx="2" stroke-dasharray="2 3"/>',
+ dolly:()=>cam(28,32)+arr('M46 32H78',80,32,0)+'<circle cx="100" cy="32" r="8"/>',
+ track:()=>cam(30,14)+arr('M20 14H96',98,14,0)+'<circle cx="64" cy="48" r="7"/><path d="M30 20 L62 42" stroke-dasharray="2 3"/>',
+ zoom:()=>'<rect x="30" y="12" width="60" height="40" rx="2"/><rect x="48" y="24" width="24" height="16" rx="2" stroke-dasharray="2 2"/><path d="M34 16 L46 24M86 16 L74 24M34 48 L46 40M86 48 L74 40"/>',
+ dzoom:()=>cam(26,32)+arr('M44 44H10',8,44,180)+'<rect x="68" y="14" width="40" height="36" rx="2"/><path d="M72 18 L80 24M104 18 L96 24M72 46 L80 40M104 46 L96 40"/>',
+ crane:()=>arr('M14 54 Q28 12 84 14',86,14,0)+cam(104,14),
+ steady:()=>cam(24,40)+'<path d="M42 40 q8 -9 16 0 t16 0 t16 0 t16 0" />'+'<circle cx="106" cy="40" r="5"/>',
+ hand:()=>cam(26,32)+'<path d="M44 32 l6 -7 l6 12 l6 -12 l6 12 l6 -7 l6 5 l6 -4"/>',
+ whip:()=>cam(26,32)+'<path d="M44 24H104M44 32H112M44 40H104" /><path d="M108 32l-8 -5v10z" fill="currentColor" stroke="none"/>',
+ rack:()=>'<circle cx="38" cy="32" r="12"/><circle cx="82" cy="32" r="12" stroke-dasharray="3 3" opacity=".7"/><path d="M54 32H66M62 28l4 4l-4 4"/>',
+ long:()=>cam(14,50)+'<path d="M30 50 C52 50 48 14 76 14 S100 48 108 26" />'+'<path d="M108 26l-4 7 8 0z" fill="currentColor" stroke="none"/>',
+ snorri:()=>'<circle cx="74" cy="18" r="8"/><path d="M74 26V46M60 32H88M74 46L66 58M74 46L82 58"/><rect x="48" y="28" width="12" height="9" rx="2"/><path d="M60 32H54" />'
+};
+function moveCard(m){
+  const on=DONE.has('m:'+m.id);
+  return `<details class="card ${on?'done':''}"><summary><div class="mono" style="border-radius:10px;width:54px;color:var(--ac)"><svg viewBox="0 0 120 64" width="44" height="26" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">${ICONS[m.ic]()}</svg></div><div class="t"><b>${m.n}</b><small>${m.en}</small></div>${CHEV}</summary><div class="body">
+  <div class="fig" style="margin:12px 0;color:var(--ac)"><svg viewBox="0 0 120 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="max-height:130px;margin:auto">${ICONS[m.ic]()}</svg></div>
+  <h4>Come si fa</h4><p>${m.how}</p><h4>Che effetto ha</h4><p>${m.eff}</p><div class="ex"><b>Esempio</b> — ${m.ex}</div>${markBtn('m:'+m.id)}</div></details>`;
+}
+
+const simS={i:0,playing:false,t:0,raf:0,last:0};
+function simDraw(p){
+  const m=SIM[simS.i],q=2*p-1,L=m.f(q,p);
+  ['far','mid','sub','near'].forEach(n=>setLayer('sm',n,L[n][0],L[n][1],L[n][2],0));
+}
+function simLoop(ts){
+  if(!simS.playing)return;
+  const dt=simS.last?Math.min(.05,(ts-simS.last)/1000):0;simS.last=ts;simS.t+=dt*1.1;
+  const p=.5-.5*Math.cos(simS.t);$('#simrange').value=Math.round(p*100);simDraw(p);
+  simS.raf=requestAnimationFrame(simLoop);
+}
+function simPlay(){if(simS.playing)return;simS.playing=true;simS.last=0;const p=+$('#simrange').value/100;simS.t=Math.acos(1-2*p);const b=$('#simplay');if(b)b.textContent='Pausa';simS.raf=requestAnimationFrame(simLoop)}
+function simPause(){simS.playing=false;cancelAnimationFrame(simS.raf);const b=$('#simplay');if(b)b.textContent='Riproduci'}
+
+function renderMovimenti(){
+  $('#t-movimenti').innerHTML=`<h2 class="h2">I movimenti di macchina</h2><p class="lead">Come si muove la camera dice allo spettatore dove guardare e cosa sentire.</p>
+  <div class="sub">Simulatore</div>
+  <div class="fig" id="simfig">${sceneSVG('sm')}</div>
+  <div class="chips" id="simchips">${SIM.map((s,i)=>`<button class="chip" data-i="${i}">${s.n}</button>`).join('')}</div>
+  <input type="range" class="range" id="simrange" min="0" max="100" value="0" aria-label="Posizione nel movimento">
+  <div style="display:flex;gap:8px;align-items:center"><button class="btn ghost" id="simplay">Riproduci</button><div class="cap" style="margin:0">Trascina il cursore per muovere la camera a mano.</div></div>
+  <div class="card pad" style="margin-top:10px"><p id="simtxt" style="margin:0"></p></div>
+  <p class="cap">Osserva: nel <b>pan</b> e nello <b>zoom</b> i piani lontani e vicini si muovono insieme (nessuna parallasse); nel <b>dolly</b> e nel <b>carrello</b> il primo piano si muove molto più dello sfondo. È questo che ti dice se la camera si sposta davvero nello spazio.</p>
+  <div class="sub">Tutti i movimenti <span class="pill" data-count="m:"></span></div>
+  ${MOVES.map(moveCard).join('')}`;
+  const sel=i=>{simS.i=i;$$('#simchips .chip').forEach((c,k)=>c.classList.toggle('on',k===i));$('#simtxt').innerHTML=`<b>${SIM[i].n}</b> — ${SIM[i].desc}`;simDraw(+$('#simrange').value/100)};
+  $('#simchips').addEventListener('click',e=>{const c=e.target.closest('.chip');if(c)sel(+c.dataset.i)});
+  $('#simrange').addEventListener('input',e=>{simPause();simDraw(+e.target.value/100)});
+  $('#simplay').addEventListener('click',()=>simS.playing?simPause():simPlay());
+  sel(3);
+  if(!REDUCED){simPlay()}
+}
+/* ---------- LUCE ---------- */
+function kelvinRGB(K){
+  const t=K/100;let r,g,b;
+  r=t<=66?255:329.698727446*Math.pow(t-60,-.1332047592);
+  g=t<=66?99.4708025861*Math.log(t)-161.1195681661:288.1221695283*Math.pow(t-60,-.0755148492);
+  b=t>=66?255:t<=19?0:138.5177312231*Math.log(t-10)-305.0447927307;
+  const c=v=>Math.max(0,Math.min(255,Math.round(v)));return [c(r),c(g),c(b)];
+}
+const LP={key:true,fill:true,back:true,ratio:2}; // ratio idx
+const RATIOS=[['Nessun fill',0,'solo chiave: low-key, drammatico'],['8:1',.12,'molto contrasto, noir'],['4:1',.28,'ritratto classico'],['2:1',.55,'morbido, high-key']];
+function portrait(){
+  const R=RATIOS[LP.ratio];
+  return `<svg viewBox="0 0 200 200" role="img" aria-label="Ritratto con tre luci">
+<defs><linearGradient id="gk" x1="0" x2="1"><stop offset="0" stop-color="#ffd7a1" stop-opacity="1"/><stop offset=".55" stop-color="#ffd7a1" stop-opacity=".3"/><stop offset="1" stop-color="#ffd7a1" stop-opacity="0"/></linearGradient>
+<linearGradient id="gf" x1="1" x2="0"><stop offset="0" stop-color="#a9c8ff" stop-opacity="1"/><stop offset=".6" stop-color="#a9c8ff" stop-opacity="0"/></linearGradient></defs>
+<rect width="200" height="200" fill="#12100e"/>
+<path d="M14 200 Q22 150 100 148 Q178 150 186 200Z" fill="#241d19"/>
+<rect x="88" y="130" width="24" height="26" fill="#3b2c24"/>
+<ellipse cx="100" cy="92" rx="48" ry="62" fill="#3b2a21"/>
+<ellipse cx="100" cy="92" rx="48" ry="62" fill="url(#gk)" opacity="${LP.key?1:0}"/>
+<ellipse cx="100" cy="92" rx="48" ry="62" fill="url(#gf)" opacity="${LP.fill?R[1]:0}"/>
+<path d="M86 94 q-4 14 2 18 q6 2 8 0" stroke="rgba(0,0,0,.35)" stroke-width="3" fill="none"/>
+<ellipse cx="84" cy="80" rx="6" ry="3" fill="#0e0a08"/><ellipse cx="116" cy="80" rx="6" ry="3" fill="#0e0a08"/>
+<path d="M90 120 q10 5 20 0" stroke="rgba(0,0,0,.5)" stroke-width="2.4" fill="none"/>
+<path d="M68 43 A50 64 0 0 1 132 43" fill="none" stroke="#fff2d6" stroke-width="3.4" stroke-linecap="round" opacity="${LP.back?.95:0}"/>
+<path d="M25 174 Q38 158 54 155" fill="none" stroke="#fff2d6" stroke-width="3" stroke-linecap="round" opacity="${LP.back?.8:0}"/>
+</svg>`;
+}
+function topdown(){
+  const k=LP.key?1:.2,f=LP.fill?1:.2,b=LP.back?1:.2;
+  return `<svg viewBox="0 0 200 150" role="img" aria-label="Schema delle luci visto dall'alto"><rect width="200" height="150" fill="#12100e"/>
+<circle cx="100" cy="70" r="12" fill="#dcbd9f"/><text x="100" y="94" fill="#a89f8e" font-size="8" text-anchor="middle">soggetto</text>
+<g fill="#efe8da"><path d="M100 128 l-9 12 h18z"/><text x="100" y="124" font-size="8" text-anchor="middle" fill="#a89f8e">camera</text></g>
+<g opacity="${k}"><rect x="28" y="96" width="24" height="12" rx="3" fill="#e9a23b" transform="rotate(-35 40 102)"/><path d="M52 98 L90 76" stroke="#e9a23b" stroke-dasharray="3 3"/><text x="40" y="124" fill="#e9a23b" font-size="8" text-anchor="middle">chiave</text></g>
+<g opacity="${f}"><rect x="150" y="96" width="24" height="12" rx="3" fill="#79a6e8" transform="rotate(35 162 102)"/><path d="M150 98 L110 76" stroke="#79a6e8" stroke-dasharray="3 3"/><text x="162" y="124" fill="#79a6e8" font-size="8" text-anchor="middle">fill</text></g>
+<g opacity="${b}"><rect x="88" y="12" width="24" height="12" rx="3" fill="#fff2d6"/><path d="M100 24 V56" stroke="#fff2d6" stroke-dasharray="3 3"/><text x="100" y="40" fill="#fff2d6" font-size="8" text-anchor="middle" dx="26">controluce</text></g></svg>`;
+}
+function renderLuce(){
+  const T=$('#t-luce');
+  T.innerHTML=`<h2 class="h2">La luce</h2><p class="lead">Il cinema è scrivere con la luce. Qui puoi accendere le luci come su un set.</p>
+  <div class="sub">Laboratorio di luce</div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><div class="fig" id="portrait"></div><div class="fig" id="topdown"></div></div>
+  <div class="chips" id="lchips"><button class="chip" data-k="key">Chiave</button><button class="chip" data-k="fill">Fill</button><button class="chip" data-k="back">Controluce</button></div>
+  <div class="seg" id="lratio">${RATIOS.map((r,i)=>`<button data-i="${i}">${r[0]}</button>`).join('')}</div>
+  <div class="chips" id="lpre"><button class="chip" data-p="class">Ritratto classico</button><button class="chip" data-p="noir">Noir</button><button class="chip" data-p="high">High-key</button></div>
+  <div class="card pad"><p id="ltxt" style="margin:0"></p></div>
+  <div class="sub">Temperatura colore</div>
+  <div class="fig" style="padding:14px"><div id="kswatch" style="height:90px;border-radius:10px;display:grid;place-items:center;font:700 22px var(--ff);color:#111"></div></div>
+  <input type="range" class="range" id="krange" min="1800" max="10000" step="100" value="5600" aria-label="Temperatura colore in Kelvin">
+  <div class="kv"><span>1800 K · candela</span><span>10000 K · cielo azzurro</span></div>
+  <div class="card pad"><p id="ktxt" style="margin:0"></p></div>
+  <div class="sub">Concetti <span class="pill" data-count="l:"></span></div>
+  ${LUCE_CONC.map(c=>luceCard(c.id,c.n,`<p>${c.d}</p>`)).join('')}
+  <div class="sub">Gli strumenti del gaffer</div>
+  <div class="card pad">${STRUMENTI.map(s=>`<div class="step" style="padding:8px 0"><div style="flex:1"><b>${s[0]}</b><div style="color:var(--mu);font-size:14.5px">${s[1]}</div></div></div>`).join('')}</div>
+  <div class="sub">Come hanno fatto i maestri</div>
+  ${CASI.map(c=>luceCard(c.id,c.n,`<p>${c.d}</p><div class="tip"><b>Guarda con occhio tecnico.</b> ${c.t}</div>`)).join('')}
+  <div class="sub">Esposizione: otturatore e fotogrammi</div>
+  <div class="card pad"><p style="margin-top:0">L’esposizione è la quantità di luce che arriva al sensore: la regolano il diaframma, la sensibilità (ISO / EI) e l’otturatore. Nel cinema, l’otturatore si indica in <b>gradi</b> (shutter angle): a 180° la camera “vede” metà del tempo di ogni fotogramma.</p>
+  <div class="grid2"><label style="font-size:13px;color:var(--mu)">Fotogrammi al secondo<select id="fps" style="width:100%;margin-top:4px;background:var(--s2);color:var(--tx);border:1px solid var(--ln);border-radius:8px;padding:8px"><option>24</option><option>25</option><option>30</option><option>48</option><option>60</option></select></label>
+  <label style="font-size:13px;color:var(--mu)">Shutter angle<select id="ang" style="width:100%;margin-top:4px;background:var(--s2);color:var(--tx);border:1px solid var(--ln);border-radius:8px;padding:8px"><option>45</option><option>90</option><option>172.8</option><option selected>180</option><option>270</option><option>360</option></select></label></div>
+  <div style="margin-top:12px;font:700 28px var(--ff);color:var(--ac)" id="shres"></div><p class="cap" id="shtxt"></p></div>`;
+  const upd=()=>{
+    $('#portrait').innerHTML=portrait();$('#topdown').innerHTML=topdown();
+    $$('#lchips .chip').forEach(c=>c.classList.toggle('on',LP[c.dataset.k]));
+    $$('#lratio button').forEach((b,i)=>b.classList.toggle('on',i===LP.ratio));
+    const R=RATIOS[LP.ratio];let t='';
+    if(!LP.key&&!LP.fill&&!LP.back)t='Tutto spento: il volto sparisce. Accendi una luce.';
+    else{t=(LP.key?'<b>Chiave</b>: la luce principale scolpisce il volto e dà direzione. ':'')+(LP.fill?`<b>Fill</b> (${R[0]}): riempie le ombre; rapporto ${R[2]}. `:'')+(LP.back?'<b>Controluce</b>: un bordo luminoso stacca il soggetto dallo sfondo.':'')}
+    $('#ltxt').innerHTML=t};
+  $('#lchips').addEventListener('click',e=>{const c=e.target.closest('.chip');if(c){LP[c.dataset.k]=!LP[c.dataset.k];upd()}});
+  $('#lratio').addEventListener('click',e=>{const b=e.target.closest('button');if(b){LP.ratio=+b.dataset.i;if(LP.ratio>0)LP.fill=true;else LP.fill=false;upd()}});
+  $('#lpre').addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;const p=c.dataset.p;
+    if(p==='class'){LP.key=true;LP.fill=true;LP.back=true;LP.ratio=2}
+    if(p==='noir'){LP.key=true;LP.fill=false;LP.back=true;LP.ratio=0}
+    if(p==='high'){LP.key=true;LP.fill=true;LP.back=false;LP.ratio=3}upd()});
+  upd();
+  const kel=()=>{const K=+$('#krange').value,[r,g,b]=kelvinRGB(K);const s=$('#kswatch');s.style.background=`rgb(${r},${g},${b})`;s.textContent=K+' K';
+    const d=K<2400?'Fiamma di candela: calda, arancione, intima.':K<3600?'Lampadina a incandescenza / tungsteno (≈3200 K): la luce “di casa”. Sui set è la luce calda di riferimento.':K<4800?'Alba o tramonto avanzato, luce mista.':K<6200?'Luce diurna (≈5600 K): bianca e neutra, riferimento delle luci HMI.':K<8000?'Cielo coperto: leggermente azzurra.':'Ombra aperta o cielo limpido: fredda, blu.';
+    $('#ktxt').innerHTML=d+' <span style="color:var(--mu)">Mischiare fonti calde e fredde nella stessa scena crea contrasto di colore (finestra azzurra + lampada calda).</span>'};
+  $('#krange').addEventListener('input',kel);kel();
+  const sh=()=>{const fps=+$('#fps').value,a=+$('#ang').value,den=Math.round(360*fps/a);$('#shres').textContent='1/'+den+' s';
+    $('#shtxt').textContent=a===180?'Valore “classico”: movimento naturale, con una leggera sfocatura simile all’occhio.':a<100?'Otturatore stretto: movimento più secco, nitido, nervoso (usato nelle scene di battaglia di Salvate il soldato Ryan).':'Otturatore largo: più sfocatura di movimento, più luce.'};
+  $('#fps').addEventListener('change',sh);$('#ang').addEventListener('change',sh);sh();
+}
+function luceCard(id,n,html){const on=DONE.has('l:'+id);return `<details class="card ${on?'done':''}"><summary><div class="mono">☼</div><div class="t"><b>${n}</b></div>${CHEV}</summary><div class="body">${html}${markBtn('l:'+id)}</div></details>`}
+
+/* ---------- RIPASSO ---------- */
+const qz={order:[],i:0,sc:0,done:false};
+function quizBest(){try{return +localStorage.getItem('dlm.best')||0}catch(e){return 0}}
+function quizShow(){
+  const box=$('#quizbox');
+  if(qz.i>=qz.order.length){const best=Math.max(quizBest(),qz.sc);try{localStorage.setItem('dlm.best',best)}catch(e){}
+    box.innerHTML=`<h3 style="font-size:22px">Risultato: ${qz.sc}/${qz.order.length}</h3><p>${qz.sc>=qz.order.length*.8?'Ottimo: guardi già come un direttore della fotografia.':qz.sc>=qz.order.length*.5?'Buono: rivedi i movimenti di macchina e le luci.':'Si migliora: rivedi le schede e riprova.'}</p><p class="cap">Miglior punteggio: ${best}</p><button class="btn" id="qrestart">Rigioca</button>`;
+    $('#qrestart').onclick=quizStart;return}
+  const Q=QUIZ[qz.order[qz.i]],opts=shuffle(Q.o.map((t,k)=>({t,k})));qz.done=false;
+  box.innerHTML=`<div class="kv"><span>Domanda ${qz.i+1} di ${qz.order.length}</span><span>Punti: ${qz.sc}</span></div><h3 style="font-size:19px;margin:8px 0">${Q.q}</h3>${opts.map(o=>`<button class="opt" data-k="${o.k}">${o.t}</button>`).join('')}<div id="qexp"></div>`;
+  box.onclick=e=>{const b=e.target.closest('.opt');if(!b||qz.done)return;qz.done=true;const ok=+b.dataset.k===Q.c;if(ok)qz.sc++;
+    $$('.opt',box).forEach(x=>{if(+x.dataset.k===Q.c)x.classList.add('ok');else if(x===b)x.classList.add('no')});
+    $('#qexp').innerHTML=`<div class="tip"><b>${ok?'Esatto.':'Non proprio.'}</b> ${Q.e}</div><button class="btn" id="qnext" style="margin-top:10px">${qz.i+1>=qz.order.length?'Vedi il risultato':'Avanti'}</button>`;
+    $('#qnext').onclick=()=>{qz.i++;quizShow()}};
+}
+function quizStart(){qz.order=shuffle(QUIZ.map((_,i)=>i));qz.i=0;qz.sc=0;quizShow()}
+function renderGloss(q=''){
+  const k=q.trim().toLowerCase(),l=[...GLOSS].sort((a,b)=>a[0].localeCompare(b[0],'it')).filter(g=>!k||g[0].toLowerCase().includes(k)||g[1].toLowerCase().includes(k));
+  $('#glosslist').innerHTML=l.length?l.map(g=>`<div class="card pad" style="margin:6px 0"><b>${g[0]}</b><div style="color:var(--mu);font-size:14.5px">${g[1]}</div></div>`).join(''):'<p class="cap">Nessun termine trovato.</p>';
+}
+function filmCard(f){const on=DONE.has('f:'+f.id);return `<details class="card ${on?'done':''}"><summary><div class="mono">▶</div><div class="t"><b>${f.t}</b><small>${f.y} · ${f.r}</small></div>${CHEV}</summary><div class="body"><h4>Cosa osservare</h4><p>${f.w}</p>${markBtn('f:'+f.id,'Segna come visto','✓ Visto')}</div></details>`}
+function renderRipasso(){
+  $('#t-ripasso').innerHTML=`<h2 class="h2">Ripasso</h2><p class="lead">Metti alla prova ciò che hai imparato e guarda i film con occhio tecnico.</p>
+  <div class="sub">Quiz</div><div class="card pad" id="quizbox"></div>
+  <div class="sub">Visioni guidate <span class="pill" data-count="f:"></span></div><p class="cap">Dieci film, una cosa da osservare in ciascuno.</p>
+  ${FILMS.map(filmCard).join('')}
+  <div class="sub">Glossario</div>
+  <input type="search" id="gsearch" placeholder="Cerca un termine (es. ciak, dolly, raccordo)">
+  <div id="glosslist" style="margin-top:8px"></div>`;
+  quizStart();renderGloss();
+  $('#gsearch').addEventListener('input',e=>renderGloss(e.target.value));
+}
+
+/* ---------- AVVIO ---------- */
+function start(data){
+  renderInizio();renderRuoli();renderImmagine();renderMovimenti();renderLuce();renderRipasso();
+  progress();
+  show((location.hash&&location.hash.slice(1))||data.tab||'inizio',true);
+  if(window.claude&&window.claude.hot&&window.claude.hot.snapshot)window.claude.hot.snapshot(()=>({tab:CUR}));
+}
+const _h=window.claude&&window.claude.hot;
+if(_h&&_h.ready)_h.ready(start);else start((_h&&_h.data)||{});
+
+</script>
+<script>
+if('serviceWorker' in navigator){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
+</script>
+</body>
+</html>
