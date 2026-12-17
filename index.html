@@ -316,7 +316,12 @@ const SIM=[
 {k:'dolly',n:'Dolly in',desc:'La camera si avvicina: il primo piano cresce molto più dello sfondo. Questa è la parallasse: indica spostamento nello spazio.',f:(q,p)=>({far:[1+.12*p,0,0],mid:[1+.35*p,0,0],sub:[1+.6*p,0,0],near:[1+1.5*p,0,0]})},
 {k:'track',n:'Carrellata laterale',desc:'La camera scorre a lato: i piani vicini si muovono molto più di quelli lontani.',f:q=>({far:[1,-q*12,0],mid:[1,-q*38,0],sub:[1,-q*60,0],near:[1,-q*120,0]})},
 {k:'dz',n:'Dolly zoom',desc:'La camera si allontana mentre lo zoom avanza: il soggetto resta uguale, lo sfondo si avvicina e si gonfia. Effetto Vertigo.',f:(q,p)=>({far:[1+1.0*p,0,0],mid:[1+.55*p,0,0],sub:[1,0,0],near:[1-.35*p,0,0]})},
-{k:'crane',n:'Gru in salita',desc:'La camera sale: il primo piano scivola verso il basso più degli altri, la scena si apre in verticale.',f:q=>({far:[1,0,q*8],mid:[1,0,q*22],sub:[1,0,q*40],near:[1,0,q*80]})}
+{k:'crane',n:'Gru in salita',desc:'La camera sale: il primo piano scivola verso il basso più degli altri, la scena si apre in verticale.',f:q=>({far:[1,0,q*8],mid:[1,0,q*22],sub:[1,0,q*40],near:[1,0,q*80]})},
+{k:'hand',n:'A mano',desc:'La camera è sulla spalla: tremolio continuo. Tutti i piani vibrano, quelli vicini di più. Realismo, urgenza.',f:(q,p,t)=>{const j=a=>Math.sin(t*7.3+a)+.6*Math.sin(t*13.1+a*2)+.4*Math.sin(t*23+a*3),x=j(0)*1.8,y=j(5)*1.5;return{far:[1,x*.3,y*.3],mid:[1,x*.6,y*.6],sub:[1,x,y],near:[1,x*1.8,y*1.8]}}},
+{k:'steady',n:'Steadicam',desc:'La camera segue il personaggio che cammina: lui resta fermo nel quadro e lo sfondo scorre con parallasse, con un’ondulazione morbida. Anche il piano sequenza funziona così.',f:(q,p,t)=>({far:[1,-q*25,0],mid:[1,-q*85,0],sub:[1,0,Math.sin(t*5)*1.1],near:[1,-q*230,Math.sin(t*5)*1.8]})},
+{k:'whip',n:'Whip pan',desc:'Panoramica velocissima: al centro del movimento l’immagine è una striscia sfocata. Spesso nasconde un taglio o dà energia.',f:q=>{const b=9*Math.pow(1-q*q,2),x=-q*260;return{far:[1,x,0,b],mid:[1,x,0,b],sub:[1,x,0,b],near:[1,x,0,b]}}},
+{k:'rack',n:'Rack focus',desc:'La camera resta ferma: cambia solo il fuoco. L’attenzione passa dall’oggetto in primo piano al personaggio, senza tagli.',f:(q,p)=>({far:[1,0,0,3+4*(1-p)],mid:[1,0,0,2+4.5*(1-p)],sub:[1,0,0,6*(1-p)],near:[1,0,0,6*p]})},
+{k:'snorri',n:'Snorricam',desc:'La camera è fissata al corpo dell’attore: lui resta fermo nel quadro, il mondo gli ondeggia dietro. Disorientamento e ossessione.',f:(q,p,t)=>{const x=Math.sin(t*2)*35,y=Math.sin(t*4)*8;return{far:[1,x*.4,y*.4],mid:[1,x*.7,y*.7],sub:[1,0,0],near:[1,x*1.5,y*1.5]}}}
 ];
 
 /* ===== LUCE ===== */
@@ -466,6 +471,7 @@ function show(t,fromHash){
   if(!fromHash){try{history.replaceState(null,'','#'+t)}catch(e){try{location.hash=t}catch(_){}}}
   window.scrollTo(0,0);
   if(t!=='movimenti')simPause();else if(!REDUCED)simPlay();
+  if(t!=='luce')headPause();else if(!REDUCED)headPlay();
 }
 $('#nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.t)});
 addEventListener('hashchange',()=>show(location.hash.slice(1),true));
@@ -512,7 +518,7 @@ function renderInizio(){
   <div class="card pad">${giornata.map((s,i)=>`<div class="step"><div class="n">${i+1}</div><div><p><b>${s[0]}</b></p><p style="color:var(--mu)">${s[1]}</p></div></div>`).join('')}</div>
   <div class="sub">Percorso consigliato</div>
   <div class="card pad">${PERCORSO.map((p,i)=>`<div class="step"><div class="n">${i+1}</div><div><p><b>${p[1]}</b></p><p style="color:var(--mu)">${p[2]}</p><button class="btn ghost" data-go="${p[0]}" style="margin-top:6px;padding:7px 12px;font-size:14px">Apri</button></div></div>`).join('')}</div>
-  <p class="cap" style="margin-top:14px">Le immagini dei film sono protette da copyright, quindi non sono incluse: i pulsanti «Guarda la scena» aprono la ricerca di immagini o video su quella scena (serve internet). Alcuni aneddoti dei set sono riportati come comunemente raccontati: per le fonti precise, controlla libri e interviste dei protagonisti.</p>`;
+  <p class="cap" style="margin-top:14px">Le immagini e le animazioni dell’app sono schemi originali che spiegano i concetti. Alcuni aneddoti dei set sono riportati come comunemente raccontati: per le fonti precise, controlla libri e interviste dei protagonisti.</p>`;
   $('#t-inizio').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)show(b.dataset.go)});
 }
 
@@ -559,11 +565,6 @@ function renderRuoli(){
   const lib=i=>{const l=LIBERTA[i];$$('#libseg button').forEach((b,k)=>b.classList.toggle('on',k===i));$('#libpanel').innerHTML=`<h3 style="font-size:19px">${l.t}</h3><p>${l.d}</p><div class="ex"><b>Esempio</b> — ${l.ex}</div>`};
   $('#libseg').addEventListener('click',e=>{const b=e.target.closest('button');if(b)lib(+b.dataset.i)});lib(1);
 }
-/* ---------- LINK ALLE SCENE ---------- */
-const SEE={"s:cll": "Lawrence of Arabia extreme long shot desert scene", "s:cl": "The Searchers Monument Valley long shot", "s:cm": "Seven Samurai 1954 Kurosawa scene", "s:fi": "Fred Astaire full figure dance scene Top Hat", "s:pa": "The Good the Bad and the Ugly duel cowboy shot", "s:pm": "The Godfather Bonasera scene medium shot", "s:mpp": "Rear Window Hitchcock medium close-up", "s:pp": "The Passion of Joan of Arc 1928 close-up", "s:ppp": "The Good the Bad and the Ugly final duel extreme close-up eyes", "s:det": "Notorious 1946 key close-up Hitchcock", "a:0": "Ozu tatami shot low camera Tokyo Story", "a:1": "high angle shot film noir scene", "a:2": "Citizen Kane low angle ceiling shot", "a:3": "Psycho Arbogast stairs overhead shot", "a:4": "The Third Man dutch angle scene", "a:5": "Halloween 1978 opening POV shot", "a:6": "over the shoulder shot dialogue film example", "m:fissa": "Tokyo Story Ozu static camera scene", "m:pan": "The Searchers pan shot", "m:tilt": "tilt up reveal shot film scene", "m:dolly": "Spielberg face push in dolly shot Close Encounters", "m:track": "Paths of Glory trench tracking shot", "m:zoom": "The Godfather opening scene zoom out Bonasera", "m:dzoom": "dolly zoom Jaws beach scene", "m:crane": "Touch of Evil opening shot crane", "m:steadicam": "The Shining Steadicam Danny tricycle", "m:hand": "Saving Private Ryan Omaha Beach handheld camera", "m:whip": "Whiplash whip pan scene", "m:rack": "rack focus film example scene", "m:long": "Goodfellas Copacabana tracking shot", "m:snorri": "Requiem for a Dream Snorricam scene", "l:padrino": "The Godfather Gordon Willis lighting Vito Corleone office scene", "l:barry": "Barry Lyndon candlelight scene cinematography", "l:rev": "The Revenant natural light cinematography scene", "l:storaro": "Apocalypse Now Kurtz Storaro lighting scene", "l:bladerunner": "Blade Runner 2049 Las Vegas orange cinematography", "l:dura": "hard light soft light cinematography examples film", "l:dir": "backlight silhouette film scene lighting direction", "l:rapp": "low key high key lighting film scenes", "l:mot": "motivated light practicals cinematography film", "l:ora": "Days of Heaven magic hour scene", "l:kelv": "color temperature warm cool cinematography film", "f:psycho": "Psycho shower scene analysis", "f:kane": "Citizen Kane deep focus scene analysis", "f:gbu": "The Good the Bad and the Ugly Mexican standoff scene", "f:godfather": "The Godfather opening scene Bonasera", "f:jaws": "Jaws dolly zoom beach scene", "f:shining": "The Shining Steadicam tricycle hallway scene", "f:barry": "Barry Lyndon candlelight scenes", "f:goodfellas": "Goodfellas Copacabana long take scene", "f:1917": "1917 one shot film hidden cuts analysis", "f:thirdman": "The Third Man sewer chase scene"};
-function see(k){const q=SEE[k];if(!q)return '';const e=encodeURIComponent(q);
-  return `<div class="see"><span>Guarda la scena:</span><a href="https://www.google.com/search?tbm=isch&q=${e}" target="_blank" rel="noopener noreferrer">Immagini</a><a href="https://www.youtube.com/results?search_query=${e}" target="_blank" rel="noopener noreferrer">Video</a></div>`}
-
 /* ---------- IMMAGINE ---------- */
 function shotSVG(s){
   let inner,bg='';
@@ -594,11 +595,12 @@ function renderImmagine(){
   <div class="fig" id="shotfig"></div>
   <input type="range" class="range" id="shotrange" min="0" max="9" step="1" value="4" aria-label="Scala dell'inquadratura">
   <div class="kv"><span>Lontano</span><span>Vicino</span></div>
+  <button class="btn ghost" id="shotplay" style="margin:4px 0 6px">▶ Riproduci l’avvicinamento</button>
   <div class="chips" id="shotchips">${SHOTS.map((s,i)=>`<button class="chip" data-i="${i}">${s.ab}</button>`).join('')}</div>
   <div class="card pad" id="shotinfo"></div>
 
   <div class="sub">Angolazioni</div>
-  ${ANGOLI.map((a,i)=>`<div class="card pad"><b style="font:700 17px var(--ff)">${a.n}</b> <span class="pill">${a.en}</span><p>${a.d}</p><div class="ex"><b>Esempio</b> — ${a.ex}</div>${see('a:'+i)}</div>`).join('')}
+  ${ANGOLI.map((a,i)=>`<div class="card pad"><b style="font:700 17px var(--ff)">${a.n}</b> <span class="pill">${a.en}</span><div class="fig" style="margin:10px 0">${angIcon(i)}</div><p>${a.d}</p><div class="ex"><b>Esempio</b> — ${a.ex}</div>${see('a:'+i)}</div>`).join('')}
 
   <div class="sub">Composizione</div>
   ${COMPOS.map(c=>`<div class="card"><div class="pad">${c.diagr?`<div class="fig" style="margin-bottom:10px">${DG[c.diagr]()}</div>`:''}<b style="font:700 17px var(--ff)">${c.n}</b><p>${c.d}</p>${c.ex?`<div class="ex"><b>Esempio</b> — ${c.ex}</div>`:''}</div></div>`).join('')}
@@ -624,6 +626,8 @@ function renderImmagine(){
     $('#shotinfo').innerHTML=`<b style="font:700 20px var(--ff)">${s.nome}</b> <span class="pill">${s.ab}</span><div class="cap" style="margin:2px 0 8px">${s.en}</div><p>${s.d}</p><h4 style="margin:12px 0 2px;font:600 12px var(--fb);letter-spacing:.12em;text-transform:uppercase;color:var(--ac)">Quando si usa</h4><p style="margin:0">${s.u}</p><div class="ex"><b>Esempio</b> — ${s.ex}</div>${see('s:'+s.id)}${markBtn('s:'+s.id)}`;progress()};
   $('#shotrange').addEventListener('input',e=>sv(+e.target.value));
   $('#shotchips').addEventListener('click',e=>{const c=e.target.closest('.chip');if(c)sv(+c.dataset.i)});sv(4);
+  let st=null;const stop=()=>{if(st){clearInterval(st);st=null}$('#shotplay').textContent='▶ Riproduci l’avvicinamento'};
+  $('#shotplay').addEventListener('click',()=>{if(st){stop();return}let i=0;sv(0);$('#shotplay').textContent='■ Ferma';st=setInterval(()=>{i++;if(i>9){stop();return}sv(i)},1100)});
 
   const MM=[14,18,24,35,50,85,135,200],AP=[1.4,2,2.8,4,5.6,8,11,16];
   const lens=()=>{const mm=MM[+$('#lensrange').value],N=AP[+$('#aprrange').value],d=.12*mm;
@@ -666,8 +670,8 @@ function moveCard(m){
 
 const simS={i:0,playing:false,t:0,raf:0,last:0};
 function simDraw(p){
-  const m=SIM[simS.i],q=2*p-1,L=m.f(q,p);
-  ['far','mid','sub','near'].forEach(n=>setLayer('sm',n,L[n][0],L[n][1],L[n][2],0));
+  const m=SIM[simS.i],q=2*p-1,L=m.f(q,p,simS.t);
+  ['far','mid','sub','near'].forEach(n=>setLayer('sm',n,L[n][0],L[n][1],L[n][2],L[n][3]||0));simTop(m.k,q,p,simS.t);
 }
 function simLoop(ts){
   if(!simS.playing)return;
@@ -682,6 +686,7 @@ function renderMovimenti(){
   $('#t-movimenti').innerHTML=`<h2 class="h2">I movimenti di macchina</h2><p class="lead">Come si muove la camera dice allo spettatore dove guardare e cosa sentire.</p>
   <div class="sub">Simulatore</div>
   <div class="fig" id="simfig">${sceneSVG('sm')}</div>
+  <div class="cap" style="margin-top:10px">Dove si trova la camera, vista dall’alto:</div><div class="fig" id="simtop"></div>
   <div class="chips" id="simchips">${SIM.map((s,i)=>`<button class="chip" data-i="${i}">${s.n}</button>`).join('')}</div>
   <input type="range" class="range" id="simrange" min="0" max="100" value="0" aria-label="Posizione nel movimento">
   <div style="display:flex;gap:8px;align-items:center"><button class="btn ghost" id="simplay">Riproduci</button><div class="cap" style="margin:0">Trascina il cursore per muovere la camera a mano.</div></div>
@@ -689,7 +694,7 @@ function renderMovimenti(){
   <p class="cap">Osserva: nel <b>pan</b> e nello <b>zoom</b> i piani lontani e vicini si muovono insieme (nessuna parallasse); nel <b>dolly</b> e nel <b>carrello</b> il primo piano si muove molto più dello sfondo. È questo che ti dice se la camera si sposta davvero nello spazio.</p>
   <div class="sub">Tutti i movimenti <span class="pill" data-count="m:"></span></div>
   ${MOVES.map(moveCard).join('')}`;
-  const sel=i=>{simS.i=i;$$('#simchips .chip').forEach((c,k)=>c.classList.toggle('on',k===i));$('#simtxt').innerHTML=`<b>${SIM[i].n}</b> — ${SIM[i].desc}`;simDraw(+$('#simrange').value/100)};
+  const sel=window.simSel=i=>{simS.i=i;$$('#simchips .chip').forEach((c,k)=>c.classList.toggle('on',k===i));$('#simtxt').innerHTML=`<b>${SIM[i].n}</b> — ${SIM[i].desc}`;simDraw(+$('#simrange').value/100)};
   $('#simchips').addEventListener('click',e=>{const c=e.target.closest('.chip');if(c)sel(+c.dataset.i)});
   $('#simrange').addEventListener('input',e=>{simPause();simDraw(+e.target.value/100)});
   $('#simplay').addEventListener('click',()=>simS.playing?simPause():simPlay());
@@ -735,8 +740,20 @@ function topdown(){
 }
 function renderLuce(){
   const T=$('#t-luce');
-  T.innerHTML=`<h2 class="h2">La luce</h2><p class="lead">Il cinema è scrivere con la luce. Qui puoi accendere le luci come su un set.</p>
-  <div class="sub">Laboratorio di luce</div>
+  T.innerHTML=`<h2 class="h2">La luce</h2><p class="lead">Il cinema è scrivere con la luce. Qui puoi vedere cosa cambia, e poi accendere le luci come su un set.</p>
+  <div class="sub">Una stanza, cinque luci</div>
+  <div class="fig" id="moodfig"></div>
+  <div class="chips" id="moodchips"></div>
+  <div class="card pad"><p id="moodtxt" style="margin:0"></p><p class="cap" style="margin:8px 0 0">Stessa stanza, stesso personaggio, stessa posizione: cambia solo la luce.</p></div>
+  <div class="sub">Muovi la luce sul volto</div>
+  <div class="fig" style="text-align:center;padding:8px"><canvas id="headcv" width="220" height="220" style="width:100%;max-width:320px;height:auto"></canvas></div>
+  <div class="kv" style="margin-top:8px"><span>Da dove arriva la luce</span><b id="azv"></b></div><input type="range" class="range" id="hz" min="-180" max="180" value="50" aria-label="Direzione orizzontale della luce">
+  <div class="kv"><span>Altezza</span><b id="elv"></b></div><input type="range" class="range" id="he" min="-40" max="85" value="25" aria-label="Altezza della luce">
+  <div class="kv"><span>Morbidezza</span><b id="sov"></b></div><input type="range" class="range" id="hs" min="0" max="100" value="35" aria-label="Morbidezza della luce">
+  <div class="chips" id="hpre"><button class="chip" data-p="front">Frontale</button><button class="chip" data-p="tq">Tre quarti</button><button class="chip" data-p="side">Laterale</button><button class="chip" data-p="top">Dall’alto</button><button class="chip" data-p="under">Dal basso</button><button class="chip" data-p="back">Controluce</button></div>
+  <button class="btn ghost" id="hplay">Riproduci</button>
+  <div class="card pad" style="margin-top:10px"><p id="htxt" style="margin:0"></p></div>
+  <div class="sub">Laboratorio: le tre luci</div>
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><div class="fig" id="portrait"></div><div class="fig" id="topdown"></div></div>
   <div class="chips" id="lchips"><button class="chip" data-k="key">Chiave</button><button class="chip" data-k="fill">Fill</button><button class="chip" data-k="back">Controluce</button></div>
   <div class="seg" id="lratio">${RATIOS.map((r,i)=>`<button data-i="${i}">${r[0]}</button>`).join('')}</div>
@@ -779,7 +796,7 @@ function renderLuce(){
   $('#krange').addEventListener('input',kel);kel();
   const sh=()=>{const fps=+$('#fps').value,a=+$('#ang').value,den=Math.round(360*fps/a);$('#shres').textContent='1/'+den+' s';
     $('#shtxt').textContent=a===180?'Valore “classico”: movimento naturale, con una leggera sfocatura simile all’occhio.':a<100?'Otturatore stretto: movimento più secco, nitido, nervoso (usato nelle scene di battaglia di Salvate il soldato Ryan).':'Otturatore largo: più sfocatura di movimento, più luce.'};
-  $('#fps').addEventListener('change',sh);$('#ang').addEventListener('change',sh);sh();
+  $('#fps').addEventListener('change',sh);$('#ang').addEventListener('change',sh);sh();moodInit();headInit();
 }
 function luceCard(id,n,html){const on=DONE.has('l:'+id);return `<details class="card ${on?'done':''}"><summary><div class="mono">☼</div><div class="t"><b>${n}</b></div>${CHEV}</summary><div class="body">${html}${markBtn('l:'+id)}</div></details>`}
 
@@ -814,6 +831,164 @@ function renderRipasso(){
   <div id="glosslist" style="margin-top:8px"></div>`;
   quizStart();renderGloss();
   $('#gsearch').addEventListener('input',e=>renderGloss(e.target.value));
+}
+
+/* ---------- COLLEGAMENTI INTERNI AL SIMULATORE ---------- */
+const MV2SIM={pan:'pan',tilt:'tilt',dolly:'dolly',track:'track',zoom:'zoom',dzoom:'dz',crane:'crane',steadicam:'steady',hand:'hand',whip:'whip',rack:'rack',long:'steady',snorri:'snorri'};
+function see(k){
+  if(k.slice(0,2)!=='m:')return '';
+  const s=MV2SIM[k.slice(2)];if(!s)return '';
+  return `<button class="btn ghost" data-sim="${s}" style="margin:12px 0 0;font-size:14px;padding:8px 14px">▶ Guarda l’effetto nel simulatore</button>`;
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-sim]');if(!b)return;
+  const i=SIM.findIndex(s=>s.k===b.dataset.sim);if(i<0||!window.simSel)return;
+  simSel(i);if(!simS.playing&&!REDUCED)simPlay();
+  $('#simfig').scrollIntoView({behavior:'smooth',block:'center'});
+});
+
+/* ---------- VISTA DALL'ALTO DELLA CAMERA ---------- */
+function simTop(k,q,p,t){
+  let cx=80,cy=92,rot=0,fov=50,sx=80,sy=30,lab='vista dall’alto',extra='',rad=Math.PI/180;
+  const j=(a)=>Math.sin(t*7.3+a)+.6*Math.sin(t*13.1+a*2)+.4*Math.sin(t*23+a*3);
+  switch(k){
+    case 'pan':rot=-q*32;break;
+    case 'tilt':lab='vista laterale';cx=36;cy=75;sx=122;sy=62;rot=90-q*26;break;
+    case 'zoom':fov=62-42*p;break;
+    case 'dolly':cy=92-46*p;break;
+    case 'track':cx=80+q*55;break;
+    case 'dz':cy=58+34*p;fov=2*Math.atan(14/(cy-sy))/rad;break;
+    case 'crane':lab='vista laterale';cx=28;cy=100-62*p;sx=118;sy=66;rot=Math.atan2(sx-cx,-(sy-cy))/rad;break;
+    case 'hand':cx+=j(0)*1.4;rot=j(4)*1.8;break;
+    case 'steady':sx=80+q*46;cx=sx;cy=92;break;
+    case 'whip':rot=-q*75;break;
+    case 'rack':extra=`<circle cx="80" cy="66" r="5" fill="#4fb3a9"/><text x="92" y="69" fill="#4fb3a9" font-size="7">oggetto vicino</text>`;break;
+    case 'snorri':sx=80+Math.sin(t*2)*40;sy=40+Math.cos(t*1.4)*8;cx=sx;cy=sy+30;lab='camera fissata all’attore';extra=`<path d="M${sx} ${sy+7}V${cy-6}" stroke="#a89f8e" stroke-width="1.5"/>`;break;
+  }
+  const h=fov/2*rad,r=rot*rad,L=84;
+  const p1=[cx+L*Math.sin(r-h),cy-L*Math.cos(r-h)],p2=[cx+L*Math.sin(r+h),cy-L*Math.cos(r+h)];
+  $('#simtop').innerHTML=`<svg viewBox="0 0 160 110" role="img" aria-label="Posizione della camera vista dall'alto"><rect width="160" height="110" fill="#14110e"/>
+  <polygon points="${cx.toFixed(1)},${cy.toFixed(1)} ${p1[0].toFixed(1)},${p1[1].toFixed(1)} ${p2[0].toFixed(1)},${p2[1].toFixed(1)}" fill="rgba(233,162,59,.16)" stroke="rgba(233,162,59,.6)" stroke-width=".8"/>
+  ${extra}<circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="7" fill="#dcbd9f"/><text x="${(sx+10).toFixed(1)}" y="${(sy+3).toFixed(1)}" fill="#a89f8e" font-size="7">soggetto</text>
+  <g transform="translate(${cx.toFixed(1)} ${cy.toFixed(1)}) rotate(${rot.toFixed(1)})"><rect x="-7" y="-5" width="14" height="10" rx="2" fill="#e9a23b"/><path d="M-4 -5L0 -11L4 -5z" fill="#e9a23b"/></g>
+  <text x="4" y="9" fill="#a89f8e" font-size="7">${lab}</text><text x="156" y="105" fill="#e9a23b" font-size="7" text-anchor="end">angolo di campo ${Math.round(fov)}°</text></svg>`;
+}
+
+/* ---------- SCHEMI DELLE ANGOLAZIONI ---------- */
+function angIcon(i){
+  const per=(x,y,s=1)=>`<g transform="translate(${x} ${y}) scale(${s})"><circle cx="0" cy="-28" r="6" fill="#dcbd9f"/><path d="M0 -22V0M-8 -16H8M0 0L-6 14M0 0L6 14" stroke="#9fb4d3" fill="none" stroke-width="2.4" stroke-linecap="round"/></g>`;
+  const cm=(x,y,r)=>`<g fill="none" stroke="#e9a23b" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">${cam(x,y,r)}</g>`;
+  const gl='<path d="M4 72H156" stroke="#4a4036" stroke-width="2"/>';
+  const ln=(a,b,c,d)=>`<path d="M${a} ${b}L${c} ${d}" stroke="#e9a23b" stroke-dasharray="3 3" stroke-width="1.4"/>`;
+  let s='';
+  if(i===0)s=gl+per(118,58)+cm(30,30,0)+ln(44,30,108,30);
+  if(i===1)s=gl+per(118,58)+cm(30,8,22)+ln(42,13,108,30);
+  if(i===2)s=gl+per(118,58)+cm(30,64,-20)+ln(42,60,108,30);
+  if(i===3)s=gl+per(118,58)+cm(118,6,90)+ln(118,18,118,22);
+  if(i===4)s=`<g transform="rotate(-12 80 42)"><rect x="34" y="14" width="92" height="56" fill="none" stroke="#e9a23b" stroke-width="2"/><path d="M34 60H126" stroke="#4a4036" stroke-width="2"/>${per(80,60,.8)}</g><text x="80" y="87" fill="#a89f8e" font-size="8" text-anchor="middle">orizzonte inclinato</text>`;
+  if(i===5)s=gl+per(30,58)+per(122,58)+`<ellipse cx="38" cy="30" rx="6" ry="3.4" fill="none" stroke="#e9a23b" stroke-width="1.6"/><circle cx="39" cy="30" r="1.4" fill="#e9a23b"/><polygon points="46,30 112,14 112,46" fill="rgba(233,162,59,.16)" stroke="rgba(233,162,59,.5)"/>`;
+  if(i===6)s=gl+per(46,58,1.35)+per(126,58)+cm(10,22,0)+ln(24,24,118,30);
+  return `<svg viewBox="0 0 160 90" role="img" aria-label="Schema dell'angolazione">${s}</svg>`;
+}
+
+/* ---------- UNA STANZA, CINQUE LUCI ---------- */
+const ROOM=`<rect width="320" height="150" fill="#a58b6e"/><rect y="150" width="320" height="50" fill="#5b4635"/><rect y="146" width="320" height="5" fill="#3f2f22"/>
+<rect x="36" y="28" width="60" height="82" fill="#d3e6f5" stroke="#5a4636" stroke-width="4"/><path d="M66 28V110M36 69H96" stroke="#5a4636" stroke-width="3"/>
+<rect x="236" y="42" width="48" height="34" fill="#6c7f58" stroke="#3c2c1f" stroke-width="3"/><circle cx="256" cy="60" r="6" fill="#8a9c72"/>
+<rect x="54" y="126" width="64" height="6" fill="#4b3523"/><rect x="62" y="132" width="5" height="22" fill="#4b3523"/><rect x="105" y="132" width="5" height="22" fill="#4b3523"/><rect x="82" y="118" width="8" height="8" fill="#3a2a1d"/><polygon points="72,100 100,100 108,119 64,119" fill="#f2d9a0" stroke="#7c5b34" stroke-width="2"/>
+<ellipse cx="190" cy="172" rx="24" ry="4.5" fill="rgba(0,0,0,.4)"/><g transform="translate(162 66) scale(.55)">${FIG}</g>`;
+const bands=(()=>{let b='<rect x="36" y="28" width="60" height="82"/>';for(let i=0;i<6;i++){const x=70+i*28;b+=`<polygon points="${x},20 ${x+12},20 ${x+124},200 ${x+112},200"/>`}return b})();
+const MOODS=[
+{n:'Commedia',dark:'#000',da:0,tint:'#ffd69a',ta:.10,bloom:0,lamp:0,filter:'none',blur:1,lit:'',t:'<b>Commedia: luce alta e morbida.</b> Tutto è visibile, le ombre sono leggere, i colori caldi. Non c’è niente da nascondere e lo spettatore si rilassa.'},
+{n:'Noir',dark:'#03050c',da:.88,tint:'#3c5a8c',ta:.12,bloom:0,lamp:0,filter:'none',blur:1.6,lit:bands,t:'<b>Noir: chiaroscuro.</b> Poca luce e molto contrasto: strisce di luce che passano dalle veneziane. L’ombra nasconde, e lo spettatore si chiede cosa non vede.'},
+{n:'Horror',dark:'#000803',da:.86,tint:'#3cff78',ta:.13,bloom:0,lamp:0,filter:'none',blur:12,lit:'<ellipse cx="190" cy="150" rx="62" ry="58"/><ellipse cx="190" cy="205" rx="140" ry="55"/>',t:'<b>Horror: luce dal basso.</b> Siamo abituati a luce dall’alto, quindi una fonte bassa è innaturale: il volto diventa inquietante e il resto sparisce nel buio.'},
+{n:'Notte',dark:'#080e28',da:.74,tint:'#2846b4',ta:.20,bloom:0,lamp:1,filter:'none',blur:11,lit:'<ellipse cx="86" cy="128" rx="72" ry="42"/><ellipse cx="168" cy="108" rx="22" ry="58"/>',t:'<b>Notte: luce mista.</b> Ambiente freddo e blu, un’isola calda dove c’è la lampada. Il calore dice dove sta il riparo, il freddo dove sta la solitudine o la minaccia.'},
+{n:'Ricordo',dark:'#000',da:0,tint:'#fff2d9',ta:.26,bloom:.8,lamp:0,filter:'blur(1.1px) brightness(1.18) saturate(.78)',blur:1,lit:'',t:'<b>Ricordo o sogno: luce molto alta e sfumata.</b> Contorni morbidi, colori leggermente scoloriti, bagliori: la scena sembra lontana nel tempo.'}
+];
+MOODS[2].dark='#000803';
+function moodInit(){
+  $('#moodfig').innerHTML=`<svg viewBox="0 0 320 200" id="mdsvg" role="img" aria-label="Stanza con un personaggio, illuminata in modi diversi" style="transition:filter .6s">
+  <defs><mask id="mdm" maskUnits="userSpaceOnUse" x="0" y="0" width="320" height="200"><rect width="320" height="200" fill="#fff"/><g id="mdlit" fill="#000" filter="url(#mdb)"></g></mask>
+  <filter id="mdb" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur id="mdbg" stdDeviation="1"/></filter>
+  <radialGradient id="mdlamp"><stop offset="0" stop-color="#ffc766" stop-opacity=".95"/><stop offset="1" stop-color="#ff9a33" stop-opacity="0"/></radialGradient>
+  <radialGradient id="mdbloom"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>
+  <g>${ROOM}</g>
+  <rect id="mdtint" width="320" height="200" fill="#fff" style="opacity:0;transition:opacity .6s,fill .6s"/>
+  <rect id="mddark" width="320" height="200" fill="#000" mask="url(#mdm)" style="opacity:0;transition:opacity .6s,fill .6s"/>
+  <ellipse cx="86" cy="106" rx="60" ry="50" fill="url(#mdlamp)" id="mdlg" style="opacity:0;transition:opacity .6s;mix-blend-mode:screen"/>
+  <ellipse cx="66" cy="70" rx="110" ry="100" fill="url(#mdbloom)" id="mdbl" style="opacity:0;transition:opacity .6s"/></svg>`;
+  $('#moodchips').innerHTML=MOODS.map((m,i)=>`<button class="chip" data-i="${i}">${m.n}</button>`).join('');
+  const set=i=>{const m=MOODS[i];$('#mdlit').innerHTML=m.lit;$('#mdbg').setAttribute('stdDeviation',m.blur);
+    const d=$('#mddark');d.style.fill=m.dark;d.style.opacity=m.da;const t=$('#mdtint');t.style.fill=m.tint;t.style.opacity=m.ta;
+    $('#mdlg').style.opacity=m.lamp;$('#mdbl').style.opacity=m.bloom;$('#mdsvg').style.filter=m.filter;
+    $$('#moodchips .chip').forEach((c,k)=>c.classList.toggle('on',k===i));$('#moodtxt').innerHTML=m.t};
+  $('#moodchips').addEventListener('click',e=>{const c=e.target.closest('.chip');if(c)set(+c.dataset.i)});
+  set(0);
+}
+
+/* ---------- MUOVI LA LUCE SUL VOLTO ---------- */
+const HD={playing:false,t:0,raf:0,last:0};
+function headPause(){HD.playing=false;cancelAnimationFrame(HD.raf);const b=$('#hplay');if(b)b.textContent='Riproduci'}
+function headPlay(){if(HD.playing||!$('#headcv'))return;HD.playing=true;HD.last=0;HD.t=Math.asin(Math.max(-1,Math.min(1,+$('#hz').value/170)));const b=$('#hplay');if(b)b.textContent='Pausa';HD.raf=requestAnimationFrame(headLoop)}
+function headLoop(ts){
+  if(!HD.playing)return;
+  const dt=HD.last?Math.min(.05,(ts-HD.last)/1000):0;HD.last=ts;HD.t+=dt*.8;
+  $('#hz').value=Math.round(Math.sin(HD.t)*170);$('#hz').dispatchEvent(new Event('input'));
+  HD.raf=requestAnimationFrame(headLoop);
+}
+function azLabel(a){const v=Math.abs(a);return v<8?'di fronte':v>172?'da dietro':(a>0?'da destra ':'da sinistra ')+v+'°'}
+function headTxt(az,el,so){const a=Math.abs(az);let t;
+  if(el>=55)t='<b>Dall’alto.</b> Le orbite degli occhi finiscono in ombra e il volto si “scava”: è la luce che dà gravità o minaccia a un personaggio.';
+  else if(el<=-15)t='<b>Dal basso.</b> È una direzione innaturale (di solito la luce viene dall’alto): il volto diventa inquietante, tipico dell’horror.';
+  else if(a>=135)t='<b>Controluce.</b> Il volto resta scuro e il bordo si accende: il personaggio si stacca dallo sfondo, quasi una silhouette, misterioso.';
+  else if(a>=75)t='<b>Laterale.</b> Metà volto è in ombra: contrasto forte, personaggio “diviso”, conflitto interiore.';
+  else if(a>=25)t='<b>Tre quarti.</b> La luce scolpisce naso, zigomi e occhi: è la luce più usata nei ritratti perché dà volume.';
+  else t='<b>Frontale.</b> Poche ombre: il volto appare piatto, giovane, senza segreti. Utile per scene aperte o comiche.';
+  return t+(so<30?' Luce dura: ombre nette.':so>70?' Luce molto morbida: ombre sfumate.':'')}
+function headInit(){
+  const cv=$('#headcv'),ctx=cv.getContext('2d'),W=220,H=220,N=W*H;
+  const Z=new Float32Array(N).fill(-1e3),M=new Uint8Array(N);
+  const cx=110,cy=96,rx=58,ry=74,rz=60;
+  const g=(x,y,x0,y0,sx,sy)=>Math.exp(-(((x-x0)*(x-x0))/(2*sx*sx)+((y-y0)*(y-y0))/(2*sy*sy)));
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+    let z=-1e3,m=0;const u=(x-cx)/rx,v=(y-cy)/ry,d=u*u+v*v;
+    if(d<1){z=rz*Math.sqrt(1-d);m=1;
+      z+=14*g(x,y,cx,cy+8,5,14)+7*g(x,y,cx,cy+22,9,5)-11*g(x,y,cx-22,cy-6,10,6)-11*g(x,y,cx+22,cy-6,10,6)
+        +6*g(x,y,cx-22,cy-16,14,4)+6*g(x,y,cx+22,cy-16,14,4)+3*g(x,y,cx,cy+40,12,4)+4*g(x,y,cx,cy+60,10,6)-5*g(x,y,cx,cy+36,10,2.5);
+      if(v<-.55||(v<-.32&&Math.abs(u)>.72))m=2;
+      if((x-(cx-22))**2+(y-(cy-3))**2<13||(x-(cx+22))**2+(y-(cy-3))**2<13)m=4;
+      if(Math.abs(y-(cy+37))<1.3&&Math.abs(x-cx)<12)m=5;
+    }
+    const nu=(x-cx)/20;
+    if(y>cy+ry*.8&&Math.abs(nu)<1){const zc=26*Math.sqrt(1-nu*nu);if(zc>z){z=zc;m=1}}
+    const su=(x-cx)/105,sv=(y-(H+30))/80,d2=su*su+sv*sv;
+    if(d2<1){const zs=55*Math.sqrt(1-d2);if(zs>z){z=zs;m=3}}
+    Z[y*W+x]=z;M[y*W+x]=m;
+  }
+  const NX=new Float32Array(N),NY=new Float32Array(N),NZ=new Float32Array(N);
+  const zz=i=>Z[i]<-500?0:Z[i];
+  for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){const i=y*W+x;if(!M[i])continue;
+    const zx=(zz(i+1)-zz(i-1))/2,zy=(zz(i+W)-zz(i-W))/2,l=Math.hypot(zx,zy,1);NX[i]=-zx/l;NY[i]=zy/l;NZ[i]=1/l}
+  const COL={1:[222,176,146],2:[58,40,32],3:[46,58,84],4:[38,28,26],5:[150,86,80]};
+  const img=ctx.createImageData(W,H),D=img.data;
+  const draw=()=>{
+    const az=+$('#hz').value*Math.PI/180,el=+$('#he').value*Math.PI/180,so=+$('#hs').value/100;
+    const lx=Math.sin(az)*Math.cos(el),ly=Math.sin(el),lz=Math.cos(az)*Math.cos(el),w=so*.9,amb=.04+.05*so;
+    for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x,o=i*4;let r,gc,b;
+      if(M[i]){const dot=NX[i]*lx+NY[i]*ly+NZ[i]*lz,lam=Math.max(0,Math.min(1,(dot+w)/(1+w))),I=amb+(1-amb)*lam,c=COL[M[i]];
+        r=c[0]*I*1.0;gc=c[1]*I*.93;b=c[2]*I*.82}
+      else{const gl=Math.max(0,-lz)*.45*Math.exp(-((x-cx)**2+(y-cy)**2)/(2*95*95));r=16+255*gl*.9;gc=14+255*gl*.7;b=12+255*gl*.45}
+      D[o]=r;D[o+1]=gc;D[o+2]=b;D[o+3]=255}
+    ctx.putImageData(img,0,0);
+    $('#azv').textContent=azLabel(+$('#hz').value);$('#elv').textContent=(+$('#he').value>=0?'sopra ':'sotto ')+Math.abs(+$('#he').value)+'°';$('#sov').textContent=Math.round(so*100)+'%';
+    $('#htxt').innerHTML=headTxt(+$('#hz').value,+$('#he').value,so*100);
+  };
+  ['hz','he','hs'].forEach(id=>$('#'+id).addEventListener('input',draw));
+  $('#hz').addEventListener('pointerdown',headPause);$('#he').addEventListener('pointerdown',headPause);$('#hs').addEventListener('pointerdown',headPause);
+  const PRE={front:[0,5,40],tq:[45,30,40],side:[90,5,20],top:[0,75,30],under:[0,-35,30],back:[180,15,30]};
+  $('#hpre').addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;headPause();const v=PRE[c.dataset.p];$('#hz').value=v[0];$('#he').value=v[1];$('#hs').value=v[2];draw()});
+  $('#hplay').addEventListener('click',()=>HD.playing?headPause():headPlay());
+  draw();
 }
 
 /* ---------- AVVIO ---------- */
