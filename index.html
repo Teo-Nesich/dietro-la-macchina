@@ -94,6 +94,9 @@ input[type=search]{width:100%;background:var(--s1);border:1px solid var(--ln);bo
 .phases{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0}
 .phases div{background:var(--s1);border:1px solid var(--ln);border-radius:10px;padding:8px 6px;text-align:center;font-size:12px;color:var(--mu)}
 .phases b{display:block;color:var(--ac);font:700 13px var(--ff)}
+.see{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0 0;font-size:13.5px;color:var(--mu)}
+.see a{color:var(--ac);border:1px solid rgba(233,162,59,.45);border-radius:20px;padding:5px 12px;text-decoration:none;background:rgba(233,162,59,.08)}
+.see a:active{background:rgba(233,162,59,.25)}
 </style>
 
 <header class="top">
@@ -509,7 +512,7 @@ function renderInizio(){
   <div class="card pad">${giornata.map((s,i)=>`<div class="step"><div class="n">${i+1}</div><div><p><b>${s[0]}</b></p><p style="color:var(--mu)">${s[1]}</p></div></div>`).join('')}</div>
   <div class="sub">Percorso consigliato</div>
   <div class="card pad">${PERCORSO.map((p,i)=>`<div class="step"><div class="n">${i+1}</div><div><p><b>${p[1]}</b></p><p style="color:var(--mu)">${p[2]}</p><button class="btn ghost" data-go="${p[0]}" style="margin-top:6px;padding:7px 12px;font-size:14px">Apri</button></div></div>`).join('')}</div>
-  <p class="cap" style="margin-top:14px">Alcuni aneddoti dei set sono riportati come comunemente raccontati: per le fonti precise, controlla sempre libri e interviste dei protagonisti.</p>`;
+  <p class="cap" style="margin-top:14px">Le immagini dei film sono protette da copyright, quindi non sono incluse: i pulsanti «Guarda la scena» aprono la ricerca di immagini o video su quella scena (serve internet). Alcuni aneddoti dei set sono riportati come comunemente raccontati: per le fonti precise, controlla libri e interviste dei protagonisti.</p>`;
   $('#t-inizio').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)show(b.dataset.go)});
 }
 
@@ -556,6 +559,11 @@ function renderRuoli(){
   const lib=i=>{const l=LIBERTA[i];$$('#libseg button').forEach((b,k)=>b.classList.toggle('on',k===i));$('#libpanel').innerHTML=`<h3 style="font-size:19px">${l.t}</h3><p>${l.d}</p><div class="ex"><b>Esempio</b> — ${l.ex}</div>`};
   $('#libseg').addEventListener('click',e=>{const b=e.target.closest('button');if(b)lib(+b.dataset.i)});lib(1);
 }
+/* ---------- LINK ALLE SCENE ---------- */
+const SEE={"s:cll": "Lawrence of Arabia extreme long shot desert scene", "s:cl": "The Searchers Monument Valley long shot", "s:cm": "Seven Samurai 1954 Kurosawa scene", "s:fi": "Fred Astaire full figure dance scene Top Hat", "s:pa": "The Good the Bad and the Ugly duel cowboy shot", "s:pm": "The Godfather Bonasera scene medium shot", "s:mpp": "Rear Window Hitchcock medium close-up", "s:pp": "The Passion of Joan of Arc 1928 close-up", "s:ppp": "The Good the Bad and the Ugly final duel extreme close-up eyes", "s:det": "Notorious 1946 key close-up Hitchcock", "a:0": "Ozu tatami shot low camera Tokyo Story", "a:1": "high angle shot film noir scene", "a:2": "Citizen Kane low angle ceiling shot", "a:3": "Psycho Arbogast stairs overhead shot", "a:4": "The Third Man dutch angle scene", "a:5": "Halloween 1978 opening POV shot", "a:6": "over the shoulder shot dialogue film example", "m:fissa": "Tokyo Story Ozu static camera scene", "m:pan": "The Searchers pan shot", "m:tilt": "tilt up reveal shot film scene", "m:dolly": "Spielberg face push in dolly shot Close Encounters", "m:track": "Paths of Glory trench tracking shot", "m:zoom": "The Godfather opening scene zoom out Bonasera", "m:dzoom": "dolly zoom Jaws beach scene", "m:crane": "Touch of Evil opening shot crane", "m:steadicam": "The Shining Steadicam Danny tricycle", "m:hand": "Saving Private Ryan Omaha Beach handheld camera", "m:whip": "Whiplash whip pan scene", "m:rack": "rack focus film example scene", "m:long": "Goodfellas Copacabana tracking shot", "m:snorri": "Requiem for a Dream Snorricam scene", "l:padrino": "The Godfather Gordon Willis lighting Vito Corleone office scene", "l:barry": "Barry Lyndon candlelight scene cinematography", "l:rev": "The Revenant natural light cinematography scene", "l:storaro": "Apocalypse Now Kurtz Storaro lighting scene", "l:bladerunner": "Blade Runner 2049 Las Vegas orange cinematography", "l:dura": "hard light soft light cinematography examples film", "l:dir": "backlight silhouette film scene lighting direction", "l:rapp": "low key high key lighting film scenes", "l:mot": "motivated light practicals cinematography film", "l:ora": "Days of Heaven magic hour scene", "l:kelv": "color temperature warm cool cinematography film", "f:psycho": "Psycho shower scene analysis", "f:kane": "Citizen Kane deep focus scene analysis", "f:gbu": "The Good the Bad and the Ugly Mexican standoff scene", "f:godfather": "The Godfather opening scene Bonasera", "f:jaws": "Jaws dolly zoom beach scene", "f:shining": "The Shining Steadicam tricycle hallway scene", "f:barry": "Barry Lyndon candlelight scenes", "f:goodfellas": "Goodfellas Copacabana long take scene", "f:1917": "1917 one shot film hidden cuts analysis", "f:thirdman": "The Third Man sewer chase scene"};
+function see(k){const q=SEE[k];if(!q)return '';const e=encodeURIComponent(q);
+  return `<div class="see"><span>Guarda la scena:</span><a href="https://www.google.com/search?tbm=isch&q=${e}" target="_blank" rel="noopener noreferrer">Immagini</a><a href="https://www.youtube.com/results?search_query=${e}" target="_blank" rel="noopener noreferrer">Video</a></div>`}
+
 /* ---------- IMMAGINE ---------- */
 function shotSVG(s){
   let inner,bg='';
@@ -590,7 +598,7 @@ function renderImmagine(){
   <div class="card pad" id="shotinfo"></div>
 
   <div class="sub">Angolazioni</div>
-  ${ANGOLI.map(a=>`<div class="card pad"><b style="font:700 17px var(--ff)">${a.n}</b> <span class="pill">${a.en}</span><p>${a.d}</p><div class="ex"><b>Esempio</b> — ${a.ex}</div></div>`).join('')}
+  ${ANGOLI.map((a,i)=>`<div class="card pad"><b style="font:700 17px var(--ff)">${a.n}</b> <span class="pill">${a.en}</span><p>${a.d}</p><div class="ex"><b>Esempio</b> — ${a.ex}</div>${see('a:'+i)}</div>`).join('')}
 
   <div class="sub">Composizione</div>
   ${COMPOS.map(c=>`<div class="card"><div class="pad">${c.diagr?`<div class="fig" style="margin-bottom:10px">${DG[c.diagr]()}</div>`:''}<b style="font:700 17px var(--ff)">${c.n}</b><p>${c.d}</p>${c.ex?`<div class="ex"><b>Esempio</b> — ${c.ex}</div>`:''}</div></div>`).join('')}
@@ -613,7 +621,7 @@ function renderImmagine(){
 
   const sv=i=>{const s=SHOTS[i];$('#shotfig').innerHTML=shotSVG(s);$('#shotrange').value=i;
     $$('#shotchips .chip').forEach((c,k)=>c.classList.toggle('on',k===i));
-    $('#shotinfo').innerHTML=`<b style="font:700 20px var(--ff)">${s.nome}</b> <span class="pill">${s.ab}</span><div class="cap" style="margin:2px 0 8px">${s.en}</div><p>${s.d}</p><h4 style="margin:12px 0 2px;font:600 12px var(--fb);letter-spacing:.12em;text-transform:uppercase;color:var(--ac)">Quando si usa</h4><p style="margin:0">${s.u}</p><div class="ex"><b>Esempio</b> — ${s.ex}</div>${markBtn('s:'+s.id)}`;progress()};
+    $('#shotinfo').innerHTML=`<b style="font:700 20px var(--ff)">${s.nome}</b> <span class="pill">${s.ab}</span><div class="cap" style="margin:2px 0 8px">${s.en}</div><p>${s.d}</p><h4 style="margin:12px 0 2px;font:600 12px var(--fb);letter-spacing:.12em;text-transform:uppercase;color:var(--ac)">Quando si usa</h4><p style="margin:0">${s.u}</p><div class="ex"><b>Esempio</b> — ${s.ex}</div>${see('s:'+s.id)}${markBtn('s:'+s.id)}`;progress()};
   $('#shotrange').addEventListener('input',e=>sv(+e.target.value));
   $('#shotchips').addEventListener('click',e=>{const c=e.target.closest('.chip');if(c)sv(+c.dataset.i)});sv(4);
 
@@ -653,7 +661,7 @@ function moveCard(m){
   const on=DONE.has('m:'+m.id);
   return `<details class="card ${on?'done':''}"><summary><div class="mono" style="border-radius:10px;width:54px;color:var(--ac)"><svg viewBox="0 0 120 64" width="44" height="26" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">${ICONS[m.ic]()}</svg></div><div class="t"><b>${m.n}</b><small>${m.en}</small></div>${CHEV}</summary><div class="body">
   <div class="fig" style="margin:12px 0;color:var(--ac)"><svg viewBox="0 0 120 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="max-height:130px;margin:auto">${ICONS[m.ic]()}</svg></div>
-  <h4>Come si fa</h4><p>${m.how}</p><h4>Che effetto ha</h4><p>${m.eff}</p><div class="ex"><b>Esempio</b> — ${m.ex}</div>${markBtn('m:'+m.id)}</div></details>`;
+  <h4>Come si fa</h4><p>${m.how}</p><h4>Che effetto ha</h4><p>${m.eff}</p><div class="ex"><b>Esempio</b> — ${m.ex}</div>${see('m:'+m.id)}${markBtn('m:'+m.id)}</div></details>`;
 }
 
 const simS={i:0,playing:false,t:0,raf:0,last:0};
@@ -740,11 +748,11 @@ function renderLuce(){
   <div class="kv"><span>1800 K · candela</span><span>10000 K · cielo azzurro</span></div>
   <div class="card pad"><p id="ktxt" style="margin:0"></p></div>
   <div class="sub">Concetti <span class="pill" data-count="l:"></span></div>
-  ${LUCE_CONC.map(c=>luceCard(c.id,c.n,`<p>${c.d}</p>`)).join('')}
+  ${LUCE_CONC.map(c=>luceCard(c.id,c.n,`<p>${c.d}</p>${see('l:'+c.id)}`)).join('')}
   <div class="sub">Gli strumenti del gaffer</div>
   <div class="card pad">${STRUMENTI.map(s=>`<div class="step" style="padding:8px 0"><div style="flex:1"><b>${s[0]}</b><div style="color:var(--mu);font-size:14.5px">${s[1]}</div></div></div>`).join('')}</div>
   <div class="sub">Come hanno fatto i maestri</div>
-  ${CASI.map(c=>luceCard(c.id,c.n,`<p>${c.d}</p><div class="tip"><b>Guarda con occhio tecnico.</b> ${c.t}</div>`)).join('')}
+  ${CASI.map(c=>luceCard(c.id,c.n,`<p>${c.d}</p><div class="tip"><b>Guarda con occhio tecnico.</b> ${c.t}</div>${see('l:'+c.id)}`)).join('')}
   <div class="sub">Esposizione: otturatore e fotogrammi</div>
   <div class="card pad"><p style="margin-top:0">L’esposizione è la quantità di luce che arriva al sensore: la regolano il diaframma, la sensibilità (ISO / EI) e l’otturatore. Nel cinema, l’otturatore si indica in <b>gradi</b> (shutter angle): a 180° la camera “vede” metà del tempo di ogni fotogramma.</p>
   <div class="grid2"><label style="font-size:13px;color:var(--mu)">Fotogrammi al secondo<select id="fps" style="width:100%;margin-top:4px;background:var(--s2);color:var(--tx);border:1px solid var(--ln);border-radius:8px;padding:8px"><option>24</option><option>25</option><option>30</option><option>48</option><option>60</option></select></label>
@@ -795,7 +803,7 @@ function renderGloss(q=''){
   const k=q.trim().toLowerCase(),l=[...GLOSS].sort((a,b)=>a[0].localeCompare(b[0],'it')).filter(g=>!k||g[0].toLowerCase().includes(k)||g[1].toLowerCase().includes(k));
   $('#glosslist').innerHTML=l.length?l.map(g=>`<div class="card pad" style="margin:6px 0"><b>${g[0]}</b><div style="color:var(--mu);font-size:14.5px">${g[1]}</div></div>`).join(''):'<p class="cap">Nessun termine trovato.</p>';
 }
-function filmCard(f){const on=DONE.has('f:'+f.id);return `<details class="card ${on?'done':''}"><summary><div class="mono">▶</div><div class="t"><b>${f.t}</b><small>${f.y} · ${f.r}</small></div>${CHEV}</summary><div class="body"><h4>Cosa osservare</h4><p>${f.w}</p>${markBtn('f:'+f.id,'Segna come visto','✓ Visto')}</div></details>`}
+function filmCard(f){const on=DONE.has('f:'+f.id);return `<details class="card ${on?'done':''}"><summary><div class="mono">▶</div><div class="t"><b>${f.t}</b><small>${f.y} · ${f.r}</small></div>${CHEV}</summary><div class="body"><h4>Cosa osservare</h4><p>${f.w}</p>${see('f:'+f.id)}${markBtn('f:'+f.id,'Segna come visto','✓ Visto')}</div></details>`}
 function renderRipasso(){
   $('#t-ripasso').innerHTML=`<h2 class="h2">Ripasso</h2><p class="lead">Metti alla prova ciò che hai imparato e guarda i film con occhio tecnico.</p>
   <div class="sub">Quiz</div><div class="card pad" id="quizbox"></div>

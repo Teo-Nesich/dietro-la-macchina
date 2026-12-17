@@ -1,6 +1,6 @@
 /* Service worker: l'app funziona offline dopo la prima apertura.
    Quando modifichi i file, cambia CACHE (es. v2) per forzare l'aggiornamento. */
-const CACHE = 'dietro-la-macchina-v1';
+const CACHE = 'dietro-la-macchina-v2';
 const FILES = [
   './',
   './index.html',
