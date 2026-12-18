@@ -480,12 +480,12 @@ addEventListener('hashchange',()=>show(location.hash.slice(1),true));
 /* ---------- Figure e scene SVG ---------- */
 function fig(u){return `<defs>
 <radialGradient id="${u}sk" cx=".38" cy=".35" r=".8"><stop offset="0" stop-color="#f1cfb2"/><stop offset=".6" stop-color="#d9a98a"/><stop offset="1" stop-color="#b9805f"/></radialGradient>
-<linearGradient id="${u}jk" x1="0" x2="1"><stop offset="0" stop-color="#36445f"/><stop offset=".5" stop-color="#27324b"/><stop offset="1" stop-color="#1b2335"/></linearGradient>
-<linearGradient id="${u}tr" x1="0" x2="1"><stop offset="0" stop-color="#303240"/><stop offset="1" stop-color="#1b1c24"/></linearGradient>
+<linearGradient id="${u}jk" x1="0" x2="1"><stop offset="0" stop-color="#8e9ab5"/><stop offset=".5" stop-color="#6f7c9a"/><stop offset="1" stop-color="#4f5a78"/></linearGradient>
+<linearGradient id="${u}tr" x1="0" x2="1"><stop offset="0" stop-color="#5a6074"/><stop offset="1" stop-color="#3a3f52"/></linearGradient>
 <linearGradient id="${u}hr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5d4030"/><stop offset="1" stop-color="#2a1a12"/></linearGradient>
 <linearGradient id="${u}sh" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".3"/></linearGradient>
 <clipPath id="${u}hd"><path d="M50 5C63 5 68.5 15 67.5 27C66.5 38 58.5 46 50 46C41.5 46 33.5 38 32.5 27C31.5 15 37 5 50 5Z"/></clipPath></defs>
-<g>
+<g style="filter:drop-shadow(0 0 1.2px rgba(255,255,255,.85))">
 <path d="M30 108L49 108L47.5 187L31.5 187Z" fill="url(#${u}tr)"/><path d="M51 108L70 108L68.5 187L52.5 187Z" fill="url(#${u}tr)"/>
 <path d="M40 118V185M60 118V185" stroke="rgba(255,255,255,.08)" stroke-width="1"/>
 <path d="M29.5 186L48 186L50 192.5Q40 197 27 194Z" fill="#17120f"/><path d="M71 186L52 186L50 192.5Q60 197 73 194Z" fill="#17120f"/>
@@ -496,7 +496,7 @@ function fig(u){return `<defs>
 <path d="M22 54Q50 43 78 54L81 111Q50 117 19 111Z" fill="url(#${u}jk)"/>
 <path d="M41.5 47L50 78L58.5 47L55 44L45 44Z" fill="#e8e5e0"/>
 <path d="M48.3 56L51.7 56L52.8 83L50 88L47.2 83Z" fill="#7e2f33"/>
-<path d="M36 50L50 82L41 96L31 60Z" fill="#2f3b57"/><path d="M64 50L50 82L59 96L69 60Z" fill="#2f3b57"/>
+<path d="M36 50L50 82L41 96L31 60Z" fill="#56627f"/><path d="M64 50L50 82L59 96L69 60Z" fill="#56627f"/>
 <circle cx="50" cy="100" r="1.3" fill="#12182a"/>
 <path d="M22 54Q50 43 78 54L81 111Q50 117 19 111Z" fill="url(#${u}sh)" opacity=".5"/>
 <path d="M43 35L57 35L58 47Q50 52 42 47Z" fill="#c08a69"/><path d="M43 35L57 35L57.5 40Q50 44 42.5 40Z" fill="rgba(0,0,0,.24)"/>
@@ -513,7 +513,7 @@ function fig(u){return `<defs>
 <path d="M45.2 39.3Q50 41.2 54.8 39.3" stroke="#8a4e48" stroke-width="1.2" stroke-linecap="round" fill="none"/><path d="M46.5 40.6Q50 42.6 53.5 40.6" stroke="rgba(190,110,100,.5)" stroke-width="1.1" fill="none"/>
 </g>`}
 
-const FIG=fig("f");
+function FIGU(){return fig("g"+(FIGU.n=(FIGU.n||0)+1))}
 const SIMPLE={
 'r:regista':'È come il capitano di una nave: tutti sanno fare il proprio lavoro, ma è lui a decidere dove si va. Sceglie cosa mostrare, come farlo sentire allo spettatore e se una scena è venuta bene.',
 'r:sceneggiatore':'Scrive la storia sulla carta: chi parla, dove, cosa succede. Il film parte da lì, come una casa parte dal progetto.',
@@ -568,7 +568,7 @@ function sceneSVG(id){
 <defs><linearGradient id="${id}sky" x1="0" y1="0" x2="0" y2="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(0,-60) scale(1,1)"><stop offset="0" stop-color="#16243a"/><stop offset=".6" stop-color="#3b5069"/><stop offset="1" stop-color="#e0a057"/></linearGradient></defs>
 <g id="${id}-far"><rect x="-500" y="-400" width="1320" height="620" fill="url(#${id}sky)"/><circle cx="236" cy="96" r="14" fill="#ffd89a"/><polygon points="-500,142 -400,92 -310,128 -220,80 -120,122 -30,86 60,128 150,82 240,124 320,90 410,128 500,96 600,132 700,142 700,300 -500,300" fill="#33465e"/><polygon points="-500,150 -380,118 -260,142 -120,112 20,144 160,116 300,146 440,118 600,148 700,150 700,300 -500,300" fill="#40597a" opacity=".9"/></g>
 <g id="${id}-mid"><path d="M-500 152 Q-250 124 0 146 T500 138 T700 150 V320 H-500Z" fill="#274a35"/>${trees}</g>
-<g id="${id}-sub"><ellipse cx="160" cy="172" rx="24" ry="4.5" fill="rgba(0,0,0,.4)"/><g transform="translate(132 66) scale(.55)">${FIG}</g></g>
+<g id="${id}-sub"><ellipse cx="160" cy="172" rx="24" ry="4.5" fill="rgba(0,0,0,.4)"/><g transform="translate(132 66) scale(.55)">${FIGU()}</g></g>
 <g id="${id}-near"><rect x="-500" y="176" width="1320" height="400" fill="#17291f"/>${tufts}<circle cx="24" cy="186" r="26" fill="#112218"/><circle cx="300" cy="190" r="30" fill="#112218"/></g>
 <rect x="0" y="0" width="320" height="200" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="1"/></svg>`;
 }
@@ -596,7 +596,7 @@ function renderInizio(){
   <div class="card pad">${giornata.map((s,i)=>`<div class="step"><div class="n">${i+1}</div><div><p><b>${s[0]}</b></p><p style="color:var(--mu)">${s[1]}</p></div></div>`).join('')}</div>
   <div class="sub">Percorso consigliato</div>
   <div class="card pad">${PERCORSO.map((p,i)=>`<div class="step"><div class="n">${i+1}</div><div><p><b>${p[1]}</b></p><p style="color:var(--mu)">${p[2]}</p><button class="btn ghost" data-go="${p[0]}" style="margin-top:6px;padding:7px 12px;font-size:14px">Apri</button></div></div>`).join('')}</div>
-  <div class="card pad" style="margin-top:14px"><b>Versione 6</b><p class="cap" style="margin:4px 0 10px">Se non vedi le novità, tocca il pulsante: l’app scarica la versione più recente. I progressi restano salvati.</p><button class="btn" id="refreshapp">Aggiorna l’app</button></div>
+  <div class="card pad" style="margin-top:14px"><b>Versione 7</b><p class="cap" style="margin:4px 0 10px">Se non vedi le novità, tocca il pulsante: l’app scarica la versione più recente. I progressi restano salvati.</p><button class="btn" id="refreshapp">Aggiorna l’app</button></div>
   <p class="cap" style="margin-top:14px">Le immagini e le animazioni dell’app sono schemi originali che spiegano i concetti. Alcuni aneddoti dei set sono riportati come comunemente raccontati: per le fonti precise, controlla libri e interviste dei protagonisti.</p>`;
   $('#t-inizio').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)show(b.dataset.go)});
   $('#refreshapp').addEventListener('click',async()=>{const t=$('#refreshapp');t.textContent='Aggiornamento…';try{const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()));const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()});
@@ -656,7 +656,7 @@ function shotSVG(s){
     bg=`<rect width="160" height="100" fill="url(#shsky)"/>`;
     if(s.s<.3)bg+=`<polygon points="0,${feet-16} 22,${feet-34} 44,${feet-18} 70,${feet-40} 98,${feet-18} 126,${feet-36} 160,${feet-16} 160,100 0,100" fill="#33465e"/>`;
     if(feet<100)bg+=`<rect x="0" y="${feet-(s.s<.3?12:5)}" width="160" height="100" fill="#26422f"/>`;
-    inner=`<g transform="translate(80 ${s.ty}) scale(${s.s}) translate(-50 0)">${FIG}</g>`;
+    inner=`<g transform="translate(80 ${s.ty}) scale(${s.s}) translate(-50 0)">${FIGU()}</g>`;
   }
   return `<svg viewBox="0 0 160 100" role="img" aria-label="${s.nome}"><defs><linearGradient id="shsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d2c42"/><stop offset="1" stop-color="#8a6a4a"/></linearGradient></defs>${bg}${inner}<rect x=".5" y=".5" width="159" height="99" fill="none" stroke="rgba(255,255,255,.25)"/></svg>`;
 }
@@ -976,7 +976,7 @@ const ROOM=`<rect width="320" height="150" fill="#a58b6e"/><rect y="150" width="
 <rect x="36" y="28" width="60" height="82" fill="#d3e6f5" stroke="#5a4636" stroke-width="4"/><path d="M66 28V110M36 69H96" stroke="#5a4636" stroke-width="3"/>
 <rect x="236" y="42" width="48" height="34" fill="#6c7f58" stroke="#3c2c1f" stroke-width="3"/><circle cx="256" cy="60" r="6" fill="#8a9c72"/>
 <rect x="54" y="126" width="64" height="6" fill="#4b3523"/><rect x="62" y="132" width="5" height="22" fill="#4b3523"/><rect x="105" y="132" width="5" height="22" fill="#4b3523"/><rect x="82" y="118" width="8" height="8" fill="#3a2a1d"/><polygon points="72,100 100,100 108,119 64,119" fill="#f2d9a0" stroke="#7c5b34" stroke-width="2"/>
-<ellipse cx="190" cy="172" rx="24" ry="4.5" fill="rgba(0,0,0,.4)"/><g transform="translate(162 66) scale(.55)">${FIG}</g>`;
+<ellipse cx="190" cy="172" rx="24" ry="4.5" fill="rgba(0,0,0,.4)"/><g transform="translate(162 66) scale(.55)">${FIGU()}</g>`;
 const bands=(()=>{let b='<rect x="36" y="28" width="60" height="82"/>';for(let i=0;i<6;i++){const x=70+i*28;b+=`<polygon points="${x},20 ${x+12},20 ${x+124},200 ${x+112},200"/>`}return b})();
 const MOODS=[
 {n:'Commedia',dark:'#000',da:0,tint:'#ffd69a',ta:.10,bloom:0,lamp:0,filter:'none',blur:1,lit:'',t:'<b>Commedia: luce alta e morbida.</b> Tutto è visibile, le ombre sono leggere, i colori caldi. Non c’è niente da nascondere e lo spettatore si rilassa.'},
