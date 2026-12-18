@@ -610,7 +610,7 @@ function renderInizio(){
   <div class="card pad">${giornata.map((s,i)=>`<div class="step"><div class="n">${i+1}</div><div><p><b>${s[0]}</b></p><p style="color:var(--mu)">${s[1]}</p></div></div>`).join('')}</div>
   <div class="sub">Percorso consigliato</div>
   <div class="card pad">${PERCORSO.map((p,i)=>`<div class="step"><div class="n">${i+1}</div><div><p><b>${p[1]}</b></p><p style="color:var(--mu)">${p[2]}</p><button class="btn ghost" data-go="${p[0]}" style="margin-top:6px;padding:7px 12px;font-size:14px">Apri</button></div></div>`).join('')}</div>
-  <div class="card pad" style="margin-top:14px"><b>Versione 10</b><p class="cap" style="margin:4px 0 10px">Se non vedi le novità, tocca il pulsante: l’app scarica la versione più recente. I progressi restano salvati.</p><button class="btn" id="refreshapp">Aggiorna l’app</button></div>
+  <div class="card pad" style="margin-top:14px"><b>Versione 11</b><p class="cap" style="margin:4px 0 10px">Se non vedi le novità, tocca il pulsante: l’app scarica la versione più recente. I progressi restano salvati.</p><button class="btn" id="refreshapp">Aggiorna l’app</button></div>
   <p class="cap" style="margin-top:14px">Le immagini e le animazioni dell’app sono schemi originali che spiegano i concetti. Alcuni aneddoti dei set sono riportati come comunemente raccontati: per le fonti precise, controlla libri e interviste dei protagonisti.</p>`;
   $('#t-inizio').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)show(b.dataset.go)});
   $('#refreshapp').addEventListener('click',async()=>{const t=$('#refreshapp');t.textContent='Aggiornamento…';try{const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()));const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()});
@@ -1520,9 +1520,9 @@ const _sa=stopAnim;stopAnim=function(){_sa();stopFilm()};
 function sceneOpts(sc,i,ch,extra){const b=sc.beats[i];return Object.assign({scene:sc.sc,cast:b.cast,prop:b.prop,who:b.cast==='B'?'B':'A'},ch,extra)}
 function playFilm(box,sc,chs,onEnd){stopFilm();FILM.on=true;const t0=performance.now();let last=0;
   box.innerHTML='<div class="fig" id="flmv"></div><div class="filmsub" id="flms"></div><div class="filmbar" id="flmb"></div>';
-  const loop=ts=>{if(!FILM.on)return;const e=ts-t0,n=sc.beats.length,i=Math.min(n-1,Math.floor(e/BEATMS));
+  const loop=ts=>{if(!FILM.on)return;const e=Math.max(0,ts-t0),n=sc.beats.length,i=Math.max(0,Math.min(n-1,Math.floor(e/BEATMS)));
     if(e>=BEATMS*n){FILM.on=false;onEnd&&onEnd();return}
-    if(ts-last>38){last=ts;const p=(e-i*BEATMS)/BEATMS;$('#flmv',box).innerHTML=frameSVG(sceneOpts(sc,i,chs[i],{p,t:e/1000}));$('#flms',box).textContent=sc.beats[i].line;
+    if(ts-last>38){last=ts;const p=Math.max(0,Math.min(1,(e-i*BEATMS)/BEATMS));$('#flmv',box).innerHTML=frameSVG(sceneOpts(sc,i,chs[i],{p,t:e/1000}));$('#flms',box).textContent=sc.beats[i].line;
       $('#flmb',box).innerHTML=sc.beats.map((_,k)=>`<span><i style="width:${k<i?100:k===i?p*100:0}%"></i></span>`).join('')}
     FILM.raf=requestAnimationFrame(loop)};FILM.raf=requestAnimationFrame(loop)}
 function evalScene(sc,chs){let tot=0,ok=0;const out=sc.beats.map((b,i)=>{const r=b.rules.map(([k,list,y,n])=>{tot++;const g=list.includes(chs[i][k]);if(g)ok++;return {g,t:g?y:n}});return r});return {score:Math.round(ok/tot*100),out}}
@@ -1560,19 +1560,20 @@ function openMaker(sid,preset){const sc=SCENES.find(s=>s.id===sid);if(preset&&pr
  <div id="mkmain"><div class="fig" id="mkprev"></div><p id="mkline" style="font:italic 17px var(--ff);margin:8px 2px"></p>${[['piano','Inquadratura',PIANI],['ang','Angolo',ANGS],['mov','Movimento',MOVS],['luce','Luce',LIGHTS]].map(g=>`<div class="sub" style="margin:8px 0 0">${g[1]}</div><div class="chips" data-g="${g[0]}">${g[2].map(o=>`<button class="chip" data-v="${o[0]}">${o[1]}</button>`).join('')}</div>`).join('')}
  <button class="btn" id="mkgo" style="width:100%;margin-top:12px">▶ Gira la scena</button></div><div id="mkres"></div>`,b=>{
   const prev=()=>startLoop($('#mkprev',b),()=>sceneOpts(sc,cur,chs[cur]),3000);
-  const sync=()=>{$$('#mkb .chip',b).forEach((c,i)=>c.classList.toggle('on',i===cur));$('#mkline',b).textContent=sc.beats[cur].line;$$('[data-g]',b).forEach(g=>$$('.chip',g).forEach(c=>c.classList.toggle('on',c.dataset.v===chs[cur][g.dataset.g])))};
+  const sync=()=>{$$('#mkb .chip',b).forEach((c,i)=>c.classList.toggle('on',i===cur));$('#mkline',b).textContent=sc.beats[cur].line;const gb=$('#mkgo',b);if(gb)gb.textContent=cur<sc.beats.length-1?'Momento '+(cur+2)+' ›':'▶ Gira la scena';$$('[data-g]',b).forEach(g=>$$('.chip',g).forEach(c=>c.classList.toggle('on',c.dataset.v===chs[cur][g.dataset.g])))};
   b.addEventListener('click',e=>{const bb=e.target.closest('[data-b]');if(bb){cur=+bb.dataset.b;sync();return}
    const v=e.target.closest('[data-g] .chip');if(v){chs[cur][v.parentElement.dataset.g]=v.dataset.v;sync();return}
    if(e.target.closest('[data-ch]'))setTimeout(()=>{if(PV.on)prev()},20)});
-  $('#mkgo',b).onclick=()=>{$('#mkmain',b).hidden=true;$('#mkb',b).hidden=true;playFilm($('#mkres',b),sc,chs,()=>finish())};
+  const lastB=sc.beats.length-1,go=$('#mkgo',b);const run=()=>{$('#mkmain',b).hidden=true;$('#mkb',b).hidden=true;playFilm($('#mkres',b),sc,chs,()=>finish())};
+  go.onclick=()=>{if(cur<lastB){cur++;sync();$('#sheet').scrollTo({top:0,behavior:'smooth'})}else run()};
   const finish=()=>{const ev=evalScene(sc,chs);const res=$('#mkres',b);
    res.insertAdjacentHTML('beforeend',`<div class="card pad" style="margin-top:12px"><div class="kv"><b style="font:700 20px var(--ff)">Intesa con la scena: ${ev.score}%</b></div><p class="cap">Non esistono scelte sbagliate in assoluto: ecco cosa funziona di solito.</p>${ev.out.map((r,i)=>`<div style="margin:10px 0"><b>Momento ${i+1}</b> <span class="cap">${esc(sc.beats[i].line)}</span>${r.map(x=>`<div style="color:${x.g?'#7cc98a':'var(--ac)'};font-size:14.5px;margin:3px 0">${x.g?'✓':'→'} ${x.t}</div>`).join('')}</div>`).join('')}
    <button class="btn" id="mksave">Salva nella galleria (+XP)</button> <button class="btn ghost" id="mkvid">🎞 Crea video</button> <button class="btn ghost" id="mkagain">Rigira</button> <button class="btn ghost" id="mkedit">Modifica</button></div>`);
    let saved=null;const doSave=()=>{if(saved)return saved;const gal=jget('dlm.gal',[]);const it={s:sid,ch:chs.map(c=>({...c})),A:CH.id,score:ev.score,date:new Date().toLocaleDateString('it-IT')};gal.unshift(it);jset('dlm.gal',gal.slice(0,20));addXP(20+Math.round(ev.score/10));saved=it;return it};
    $('#mksave',b).onclick=()=>{const it=doSave();toast('Salvata nella galleria');$('#mksave',b).replaceWith(Object.assign(document.createElement('button'),{className:'btn ghost',textContent:'Condividi come immagine',onclick:()=>shareScene(it)}))};
    $('#mkvid',b).onclick=()=>openVideo(doSave());
-   $('#mkagain',b).onclick=()=>{$('#mkres',b).innerHTML='';$('#mkgo',b).onclick();};
-   $('#mkedit',b).onclick=()=>{$('#mkres',b).innerHTML='';$('#mkmain',b).hidden=false;$('#mkb',b).hidden=false;prev()}};
+   $('#mkagain',b).onclick=()=>{$('#mkres',b).innerHTML='';run()};
+   $('#mkedit',b).onclick=()=>{$('#mkres',b).innerHTML='';$('#mkmain',b).hidden=false;$('#mkb',b).hidden=false;cur=0;sync();prev()}};
   sync();prev()})}
 function openFilm(it){const sc=SCENES.find(s=>s.id===it.s);const old=CH;CH=CHARS.find(x=>x.id===it.A)||CH;
  openSheet(sc.n,`<div id="fbx"></div>`,b=>{const go=()=>playFilm($('#fbx',b),sc,it.ch,()=>$('#fbx',b).insertAdjacentHTML('beforeend','<div style="margin-top:12px"><button class="btn" id="fr">↻ Rivedi</button> <button class="btn ghost" id="fv">🎞 Video</button> <button class="btn ghost" id="fm">Modifica</button></div>'));
