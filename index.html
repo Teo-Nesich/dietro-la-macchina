@@ -57,6 +57,7 @@ details.card.done>summary .mono{background:var(--ac);color:#1a1208;border-color:
 .body{padding:2px 16px 16px;border-top:1px solid var(--ln)}
 .body h4{margin:16px 0 4px;font:600 12px var(--fb);letter-spacing:.12em;text-transform:uppercase;color:var(--ac)}
 .body ul{margin:4px 0;padding-left:18px}.body li{margin:5px 0}
+.simple{background:linear-gradient(135deg,rgba(233,162,59,.14),rgba(79,179,169,.1));border:1px solid rgba(233,162,59,.35);border-radius:12px;padding:10px 13px;margin:10px 0;font-size:15.5px;line-height:1.5}.simple span{display:block;font:700 11px var(--fb);letter-spacing:.14em;text-transform:uppercase;color:var(--ac);margin-bottom:3px}
 .ex{background:var(--s2);border-left:3px solid var(--ac2);border-radius:8px;padding:9px 12px;margin:8px 0;font-size:15px}
 .ex b{color:var(--ac2)}
 .tip{background:rgba(233,162,59,.1);border:1px solid rgba(233,162,59,.35);border-radius:10px;padding:10px 12px;margin-top:12px;font-size:14.5px}
@@ -477,11 +478,88 @@ $('#nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)s
 addEventListener('hashchange',()=>show(location.hash.slice(1),true));
 
 /* ---------- Figure e scene SVG ---------- */
-const FIG=`<g><rect x="29" y="108" width="19" height="80" rx="4" fill="#2a2a38"/><rect x="52" y="108" width="19" height="80" rx="4" fill="#2a2a38"/><rect x="26" y="184" width="24" height="8" rx="3" fill="#15151b"/><rect x="50" y="184" width="24" height="8" rx="3" fill="#15151b"/>
-<rect x="16" y="48" width="12" height="62" rx="6" fill="#3d5f85"/><rect x="72" y="48" width="12" height="62" rx="6" fill="#3d5f85"/><circle cx="22" cy="114" r="6" fill="#d9b99b"/><circle cx="78" cy="114" r="6" fill="#d9b99b"/>
-<path d="M27 48 Q50 40 73 48 L76 110 H24 Z" fill="#4a73a3"/><rect x="44" y="36" width="12" height="12" fill="#cfae8f"/>
-<circle cx="50" cy="24" r="16" fill="#dcbd9f"/><path d="M34 21 Q50 4 66 21 Q60 12 50 12 Q40 12 34 21Z" fill="#3a2a20"/>
-<circle cx="44" cy="25" r="1.8" fill="#1a1410"/><circle cx="56" cy="25" r="1.8" fill="#1a1410"/><path d="M45 33 Q50 36 55 33" stroke="#7a4f3a" stroke-width="1.4" fill="none"/></g>`;
+function fig(u){return `<defs>
+<radialGradient id="${u}sk" cx=".38" cy=".35" r=".8"><stop offset="0" stop-color="#f1cfb2"/><stop offset=".6" stop-color="#d9a98a"/><stop offset="1" stop-color="#b9805f"/></radialGradient>
+<linearGradient id="${u}jk" x1="0" x2="1"><stop offset="0" stop-color="#36445f"/><stop offset=".5" stop-color="#27324b"/><stop offset="1" stop-color="#1b2335"/></linearGradient>
+<linearGradient id="${u}tr" x1="0" x2="1"><stop offset="0" stop-color="#303240"/><stop offset="1" stop-color="#1b1c24"/></linearGradient>
+<linearGradient id="${u}hr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5d4030"/><stop offset="1" stop-color="#2a1a12"/></linearGradient>
+<linearGradient id="${u}sh" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".3"/></linearGradient>
+<clipPath id="${u}hd"><path d="M50 5C63 5 68.5 15 67.5 27C66.5 38 58.5 46 50 46C41.5 46 33.5 38 32.5 27C31.5 15 37 5 50 5Z"/></clipPath></defs>
+<g>
+<path d="M30 108L49 108L47.5 187L31.5 187Z" fill="url(#${u}tr)"/><path d="M51 108L70 108L68.5 187L52.5 187Z" fill="url(#${u}tr)"/>
+<path d="M40 118V185M60 118V185" stroke="rgba(255,255,255,.08)" stroke-width="1"/>
+<path d="M29.5 186L48 186L50 192.5Q40 197 27 194Z" fill="#17120f"/><path d="M71 186L52 186L50 192.5Q60 197 73 194Z" fill="#17120f"/>
+<path d="M28 190Q37 188.5 46 190" stroke="rgba(255,255,255,.14)" stroke-width="1" fill="none"/><path d="M72 190Q63 188.5 54 190" stroke="rgba(255,255,255,.14)" stroke-width="1" fill="none"/>
+<path d="M21 55Q11 82 14.5 107L26 109Q28 82 30.5 58Z" fill="url(#${u}jk)"/><path d="M79 55Q89 82 85.5 107L74 109Q72 82 69.5 58Z" fill="url(#${u}jk)"/>
+<rect x="14" y="105" width="12" height="3.2" rx="1.2" fill="#e4e1db"/><rect x="74" y="105" width="12" height="3.2" rx="1.2" fill="#e4e1db"/>
+<ellipse cx="20" cy="115" rx="5.2" ry="8" fill="url(#${u}sk)"/><ellipse cx="80" cy="115" rx="5.2" ry="8" fill="url(#${u}sk)"/>
+<path d="M22 54Q50 43 78 54L81 111Q50 117 19 111Z" fill="url(#${u}jk)"/>
+<path d="M41.5 47L50 78L58.5 47L55 44L45 44Z" fill="#e8e5e0"/>
+<path d="M48.3 56L51.7 56L52.8 83L50 88L47.2 83Z" fill="#7e2f33"/>
+<path d="M36 50L50 82L41 96L31 60Z" fill="#2f3b57"/><path d="M64 50L50 82L59 96L69 60Z" fill="#2f3b57"/>
+<circle cx="50" cy="100" r="1.3" fill="#12182a"/>
+<path d="M22 54Q50 43 78 54L81 111Q50 117 19 111Z" fill="url(#${u}sh)" opacity=".5"/>
+<path d="M43 35L57 35L58 47Q50 52 42 47Z" fill="#c08a69"/><path d="M43 35L57 35L57.5 40Q50 44 42.5 40Z" fill="rgba(0,0,0,.24)"/>
+<ellipse cx="32.8" cy="27" rx="3" ry="5.6" fill="#c9966f"/><ellipse cx="67.2" cy="27" rx="3" ry="5.6" fill="#bd8963"/>
+<path d="M50 5C63 5 68.5 15 67.5 27C66.5 38 58.5 46 50 46C41.5 46 33.5 38 32.5 27C31.5 15 37 5 50 5Z" fill="url(#${u}sk)"/>
+<g clip-path="url(#${u}hd)"><rect x="32" y="4" width="36" height="44" fill="url(#${u}sh)"/></g>
+<path d="M32.5 25C30 9 40 1.5 50 1.5C61 1.5 70 9 67.5 25C66 18 62 13.5 50 12.5C40 13.5 35 18 32.5 25Z" fill="url(#${u}hr)"/>
+<path d="M38 8Q50 3 61 8" stroke="rgba(255,235,210,.22)" stroke-width="1.2" fill="none"/>
+<path d="M37.5 21.2Q42 18.6 46.5 20.6M53.5 20.6Q58 18.6 62.5 21.2" stroke="#2a1b13" stroke-width="1.7" stroke-linecap="round" fill="none"/>
+<ellipse cx="42" cy="25.2" rx="3.5" ry="1.9" fill="#efe9e2"/><ellipse cx="58" cy="25.2" rx="3.5" ry="1.9" fill="#efe9e2"/>
+<circle cx="42.2" cy="25.2" r="1.6" fill="#4b392b"/><circle cx="58.2" cy="25.2" r="1.6" fill="#4b392b"/><circle cx="42.2" cy="25.2" r=".75" fill="#0e0a09"/><circle cx="58.2" cy="25.2" r=".75" fill="#0e0a09"/>
+<path d="M38.2 24.6Q42 22.8 45.8 24.6M54.2 24.6Q58 22.8 61.8 24.6" stroke="#3a261c" stroke-width=".9" fill="none"/>
+<path d="M50 25.5Q47.6 32 47.8 34.4Q50 36.2 52.2 34.4" stroke="rgba(110,64,44,.55)" stroke-width="1" fill="none"/><ellipse cx="53.2" cy="31" rx="2" ry="4" fill="rgba(0,0,0,.08)"/>
+<path d="M45.2 39.3Q50 41.2 54.8 39.3" stroke="#8a4e48" stroke-width="1.2" stroke-linecap="round" fill="none"/><path d="M46.5 40.6Q50 42.6 53.5 40.6" stroke="rgba(190,110,100,.5)" stroke-width="1.1" fill="none"/>
+</g>`}
+
+const FIG=fig("f");
+const SIMPLE={
+'r:regista':'È come il capitano di una nave: tutti sanno fare il proprio lavoro, ma è lui a decidere dove si va. Sceglie cosa mostrare, come farlo sentire allo spettatore e se una scena è venuta bene.',
+'r:sceneggiatore':'Scrive la storia sulla carta: chi parla, dove, cosa succede. Il film parte da lì, come una casa parte dal progetto.',
+'r:produttore':'Trova i soldi, mette insieme la squadra e fa in modo che il film arrivi in fondo senza sforare. Il regista sogna, il produttore tiene i conti.',
+'r:ad':'È l’organizzatore del set: decide l’ordine delle riprese, chiama gli attori al momento giusto e tiene il ritmo della giornata, come un capostazione con i treni.',
+'r:dop':'Decide come appare ogni immagine: dove mettere la camera, quanta luce e di che colore. Come un pittore che dipinge con la luce invece che con i colori.',
+'r:camera':'Muove la camera e tiene l’immagine a fuoco. Se un attore si sposta di un passo, deve seguirlo senza sbagliare: è un lavoro di precisione.',
+'r:luci':'Sono gli elettricisti del set: montano lampade, le puntano, le spengono o le attenuano seguendo il piano del direttore della fotografia.',
+'r:scenografo':'Costruisce e arreda i luoghi dove si gira. Un letto sfatto o una parete scrostata raccontano chi vive in quella stanza senza bisogno di parole.',
+'r:suono':'Registra le voci e i rumori veri durante le riprese, poi i suoni si rifiniscono e si aggiungono. Senza audio pulito un film si capisce a metà.',
+'r:montatore':'Prende le riprese, spesso centinaia di ore, e sceglie cosa tenere e in che ordine. Come uno chef che dosa gli ingredienti: il ritmo del film nasce qui.',
+'r:compositore':'Scrive la musica che accompagna le scene e guida le emozioni: lo stesso volto sembra triste o felice a seconda del brano.',
+'r:script':'Annota ogni dettaglio di ciò che si gira (che mano usa l’attore, quanto è pieno il bicchiere) perché le scene riprese in giorni diversi sembrino una sola.',
+'s:cll':'Come guardare una città da una montagna: le persone sono puntini. Serve a far capire quanto è grande il mondo del film.',
+'s:cl':'Vedi tutta la persona e anche dove si trova. Come osservare qualcuno dall’altra parte di una piazza.',
+'s:cm':'Vedi la persona intera con un po’ di spazio attorno: perfetto per capire cosa sta facendo.',
+'s:fi':'Dalle ginocchia in su (figura intera tagliata): ancora si vede il corpo, ma si inizia a leggere l’espressione.',
+'s:pa':'Dalle cosce in su: la distanza di una conversazione tra due persone sedute al bar.',
+'s:pm':'Dalla vita in su: la distanza di chi parla con te faccia a faccia. Il più usato nei dialoghi.',
+'s:mpp':'Dal petto in su: si vede bene la faccia ma c’è ancora un accenno di corpo.',
+'s:pp':'Il volto riempie lo schermo: sei molto vicino, quasi nella sua intimità. Serve per le emozioni.',
+'s:ppp':'Solo una parte del volto, di solito gli occhi: si usa quando l’emozione deve arrivare al massimo.',
+'s:det':'Un oggetto o un piccolo dettaglio (una mano, una chiave): dice allo spettatore “guarda qui, è importante”.',
+'m:fissa':'La camera sta ferma come uno spettatore che osserva da una sedia. L’attenzione va a ciò che succede nell’immagine.',
+'m:pan':'È come voltare la testa a destra o a sinistra restando fermo: la camera gira su se stessa per mostrare altro o seguire qualcuno.',
+'m:tilt':'Come alzare o abbassare lo sguardo: la camera si inclina in su o in giù, ad esempio per mostrare quanto è alto un palazzo.',
+'m:dolly':'La camera è su un carrello che scivola sui binari: come camminare in avanti verso qualcosa, ma senza scosse.',
+'m:track':'Come dolly ma di lato: la camera accompagna il personaggio mentre cammina, restando alla sua altezza.',
+'m:zoom':'La lente cambia ingrandimento senza che la camera si muova: è come usare il binocolo. Sembra di avvicinarsi, ma non lo si fa davvero.',
+'m:dzoom':'Mentre ci si avvicina con il carrello si allarga l’ingrandimento al contrario: lo sfondo si deforma e dà una sensazione di vertigine.',
+'m:crane':'La camera sale o scende su un braccio, come un uccello che si alza in volo sopra la scena.',
+'m:steadicam':'Un sistema che tiene la camera stabile mentre l’operatore cammina: sembra di fluttuare dietro al personaggio.',
+'m:hand':'Camera tenuta in mano: ogni piccolo tremolio dà urgenza e realismo, come un video girato da un testimone sul posto.',
+'m:whip':'Una rotazione velocissima che sfoca tutto, come girare la testa di scatto: serve a passare da una cosa all’altra con energia.',
+'m:rack':'Si sposta la messa a fuoco da un oggetto a un altro: come quando i tuoi occhi passano da un dito vicino a un albero lontano.',
+'m:long':'Una ripresa continua, senza tagli, che segue l’azione per minuti: ogni errore costringe a ricominciare, per questo è difficile.',
+'m:snorri':'Un movimento in cui la camera ruota o cambia direzione seguendo la scena, come se fosse un personaggio che si guarda attorno.',
+'l:dura':'Una lampadina nuda fa ombre nette, una finestra con le tende ne fa di sfumate. Più è piccola la sorgente, più sono dure le ombre.',
+'l:dir':'Dove sta la luce cambia l’umore del volto: dall’alto sembra severo, dal basso inquietante, dal lato misterioso. È come tenere una torcia sotto il mento.',
+'l:rapp':'È la differenza tra le zone chiare e quelle scure di un’immagine. Molta differenza = drammatica, poca = dolce e luminosa.',
+'l:mot':'La luce deve sembrare arrivare da qualcosa che si vede nella scena (una finestra, una lampada) così lo spettatore non pensa a un riflettore.',
+'l:ora':'All’alba e al tramonto il sole è basso e dà una luce calda e morbida: per questo i registi aspettano proprio quei pochi minuti.',
+'l:kelv':'Il colore della luce: i gradi Kelvin dicono se è calda (arancione, candela) o fredda (azzurra, cielo coperto).'
+};
+const simpleBox=id=>SIMPLE[id]?`<div class="simple"><span>In parole semplici</span>${SIMPLE[id]}</div>`:'';
+
 
 function sceneSVG(id){
   let trees='';for(let i=0,x=-380;x<620;x+=48,i++){trees+=`<rect x="${x-2}" y="${118+(i%2)*3}" width="4" height="18" fill="#3a2a1d"/><circle cx="${x}" cy="${112+(i%2)*3}" r="${16+(i%3)*3}" fill="${i%2?'#2c6a45':'#245a3a'}"/>`}
@@ -518,7 +596,7 @@ function renderInizio(){
   <div class="card pad">${giornata.map((s,i)=>`<div class="step"><div class="n">${i+1}</div><div><p><b>${s[0]}</b></p><p style="color:var(--mu)">${s[1]}</p></div></div>`).join('')}</div>
   <div class="sub">Percorso consigliato</div>
   <div class="card pad">${PERCORSO.map((p,i)=>`<div class="step"><div class="n">${i+1}</div><div><p><b>${p[1]}</b></p><p style="color:var(--mu)">${p[2]}</p><button class="btn ghost" data-go="${p[0]}" style="margin-top:6px;padding:7px 12px;font-size:14px">Apri</button></div></div>`).join('')}</div>
-  <div class="card pad" style="margin-top:14px"><b>Versione 5</b><p class="cap" style="margin:4px 0 10px">Se non vedi le novità, tocca il pulsante: l’app scarica la versione più recente. I progressi restano salvati.</p><button class="btn" id="refreshapp">Aggiorna l’app</button></div>
+  <div class="card pad" style="margin-top:14px"><b>Versione 6</b><p class="cap" style="margin:4px 0 10px">Se non vedi le novità, tocca il pulsante: l’app scarica la versione più recente. I progressi restano salvati.</p><button class="btn" id="refreshapp">Aggiorna l’app</button></div>
   <p class="cap" style="margin-top:14px">Le immagini e le animazioni dell’app sono schemi originali che spiegano i concetti. Alcuni aneddoti dei set sono riportati come comunemente raccontati: per le fonti precise, controlla libri e interviste dei protagonisti.</p>`;
   $('#t-inizio').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)show(b.dataset.go)});
   $('#refreshapp').addEventListener('click',async()=>{const t=$('#refreshapp');t.textContent='Aggiornamento…';try{const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()));const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()});
@@ -529,7 +607,7 @@ let ROLEG='tutti';
 function roleCard(r){
   const on=DONE.has('r:'+r.id);
   return `<details class="card ${on?'done':''}"><summary><div class="mono">${r.m}</div><div class="t"><b>${r.nome}</b><small>${r.en} — ${r.s}</small></div>${CHEV}</summary><div class="body">
-  <h4>Cosa fa</h4><ul>${r.compiti.map(c=>`<li>${c}</li>`).join('')}</ul>
+  ${simpleBox('r:'+r.id)}<h4>Cosa fa</h4><ul>${r.compiti.map(c=>`<li>${c}</li>`).join('')}</ul>
   <h4>Come lavora davvero</h4><p>${r.come}</p>
   <h4>Esempi dai maestri</h4>${r.ex.map(e=>`<div class="ex"><b>${e[0]}</b> — ${e[1]}</div>`).join('')}
   <div class="tip"><b>Guarda con occhio tecnico.</b> ${r.osserva}</div>${markBtn('r:'+r.id)}</div></details>`;
@@ -625,7 +703,7 @@ function renderImmagine(){
 
   const sv=i=>{const s=SHOTS[i];$('#shotfig').innerHTML=shotSVG(s);$('#shotrange').value=i;
     $$('#shotchips .chip').forEach((c,k)=>c.classList.toggle('on',k===i));
-    $('#shotinfo').innerHTML=`<b style="font:700 20px var(--ff)">${s.nome}</b> <span class="pill">${s.ab}</span><div class="cap" style="margin:2px 0 8px">${s.en}</div><p>${s.d}</p><h4 style="margin:12px 0 2px;font:600 12px var(--fb);letter-spacing:.12em;text-transform:uppercase;color:var(--ac)">Quando si usa</h4><p style="margin:0">${s.u}</p><div class="ex"><b>Esempio</b> — ${s.ex}</div>${see('s:'+s.id)}${markBtn('s:'+s.id)}`;progress()};
+    $('#shotinfo').innerHTML=`<b style="font:700 20px var(--ff)">${s.nome}</b> <span class="pill">${s.ab}</span><div class="cap" style="margin:2px 0 8px">${s.en}</div><p>${s.d}</p>${simpleBox('s:'+s.id)}<h4 style="margin:12px 0 2px;font:600 12px var(--fb);letter-spacing:.12em;text-transform:uppercase;color:var(--ac)">Quando si usa</h4><p style="margin:0">${s.u}</p><div class="ex"><b>Esempio</b> — ${s.ex}</div>${see('s:'+s.id)}${markBtn('s:'+s.id)}`;progress()};
   $('#shotrange').addEventListener('input',e=>sv(+e.target.value));
   $('#shotchips').addEventListener('click',e=>{const c=e.target.closest('.chip');if(c)sv(+c.dataset.i)});sv(4);
   let st=null;const stop=()=>{if(st){clearInterval(st);st=null}$('#shotplay').textContent='▶ Riproduci l’avvicinamento'};
@@ -667,7 +745,7 @@ function moveCard(m){
   const on=DONE.has('m:'+m.id);
   return `<details class="card ${on?'done':''}"><summary><div class="mono" style="border-radius:10px;width:54px;color:var(--ac)"><svg viewBox="0 0 120 64" width="44" height="26" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">${ICONS[m.ic]()}</svg></div><div class="t"><b>${m.n}</b><small>${m.en}</small></div>${CHEV}</summary><div class="body">
   <div class="fig" style="margin:12px 0;color:var(--ac)"><svg viewBox="0 0 120 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="max-height:130px;margin:auto">${ICONS[m.ic]()}</svg></div>
-  <h4>Come si fa</h4><p>${m.how}</p><h4>Che effetto ha</h4><p>${m.eff}</p><div class="ex"><b>Esempio</b> — ${m.ex}</div>${see('m:'+m.id)}${markBtn('m:'+m.id)}</div></details>`;
+  ${simpleBox('m:'+m.id)}<h4>Come si fa</h4><p>${m.how}</p><h4>Che effetto ha</h4><p>${m.eff}</p><div class="ex"><b>Esempio</b> — ${m.ex}</div>${see('m:'+m.id)}${markBtn('m:'+m.id)}</div></details>`;
 }
 
 const simS={i:0,playing:false,t:0,raf:0,last:0};
@@ -767,7 +845,7 @@ function renderLuce(){
   <div class="kv"><span>1800 K · candela</span><span>10000 K · cielo azzurro</span></div>
   <div class="card pad"><p id="ktxt" style="margin:0"></p></div>
   <div class="sub">Concetti <span class="pill" data-count="l:"></span></div>
-  ${LUCE_CONC.map(c=>luceCard(c.id,c.n,`<p>${c.d}</p>${see('l:'+c.id)}`)).join('')}
+  ${LUCE_CONC.map(c=>luceCard(c.id,c.n,`${simpleBox('l:'+c.id)}<p>${c.d}</p>${see('l:'+c.id)}`)).join('')}
   <div class="sub">Gli strumenti del gaffer</div>
   <div class="card pad">${STRUMENTI.map(s=>`<div class="step" style="padding:8px 0"><div style="flex:1"><b>${s[0]}</b><div style="color:var(--mu);font-size:14.5px">${s[1]}</div></div></div>`).join('')}</div>
   <div class="sub">Come hanno fatto i maestri</div>
@@ -948,39 +1026,78 @@ function headTxt(az,el,so){const a=Math.abs(az);let t;
   else t='<b>Frontale.</b> Poche ombre: il volto appare piatto, giovane, senza segreti. Utile per scene aperte o comiche.';
   return t+(so<30?' Luce dura: ombre nette.':so>70?' Luce molto morbida: ombre sfumate.':'')}
 function headInit(){
-  const cv=$('#headcv'),ctx=cv.getContext('2d'),W=220,H=220,N=W*H;
-  const Z=new Float32Array(N).fill(-1e3),M=new Uint8Array(N);
-  const cx=110,cy=96,rx=58,ry=74,rz=60;
-  const g=(x,y,x0,y0,sx,sy)=>Math.exp(-(((x-x0)*(x-x0))/(2*sx*sx)+((y-y0)*(y-y0))/(2*sy*sy)));
-  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
-    let z=-1e3,m=0;const u=(x-cx)/rx,v=(y-cy)/ry,d=u*u+v*v;
-    if(d<1){z=rz*Math.sqrt(1-d);m=1;
-      z+=14*g(x,y,cx,cy+8,5,14)+7*g(x,y,cx,cy+22,9,5)-11*g(x,y,cx-22,cy-6,10,6)-11*g(x,y,cx+22,cy-6,10,6)
-        +6*g(x,y,cx-22,cy-16,14,4)+6*g(x,y,cx+22,cy-16,14,4)+3*g(x,y,cx,cy+40,12,4)+4*g(x,y,cx,cy+60,10,6)-5*g(x,y,cx,cy+36,10,2.5);
-      if(v<-.55||(v<-.32&&Math.abs(u)>.72))m=2;
-      if((x-(cx-22))**2+(y-(cy-3))**2<13||(x-(cx+22))**2+(y-(cy-3))**2<13)m=4;
-      if(Math.abs(y-(cy+37))<1.3&&Math.abs(x-cx)<12)m=5;
+  const cv=$('#headcv'),W=240,H=240,S=W/280,N=W*H;cv.width=W;cv.height=H;const ctx=cv.getContext('2d');
+  const cx=140,gs=(x,y,x0,y0,sx,sy)=>Math.exp(-(((x-x0)**2)/(2*sx*sx)+((y-y0)**2)/(2*sy*sy)));
+  const sm=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)};
+  const mix=(c,d,a)=>{c[0]+=(d[0]-c[0])*a;c[1]+=(d[1]-c[1])*a;c[2]+=(d[2]-c[2])*a};
+  const hw=y=>{const t=(y-12)/180;if(t<=0||t>=1)return 0;return 58*Math.pow(Math.sin(Math.PI*Math.pow(t,.78)),.62)*(1-.22*t*t*t)};
+  const Z=new Float32Array(N).fill(-1e3),A=new Float32Array(N*3),K=new Uint8Array(N);
+  for(let py=0;py<H;py++)for(let px=0;px<W;px++){
+    const x=px/S,y=py/S,i=py*W+px,dx=x-cx,adx=Math.abs(dx),sg=dx<0?-1:1;let z=-1e3,k=0;const c=[224,178,150];
+    const w=hw(y);
+    if(w>0&&adx<w){
+      const u=dx/w;z=.95*w*Math.sqrt(1-u*u);k=1;
+      if(y>98&&y<156){z+=(3+20*sm(100,146,y)*(1-sm(146,154,y)))*Math.exp(-dx*dx/(2*Math.pow(4+5*sm(110,146,y),2)))}
+      z+=6*gs(x,y,cx-11,146,5,5)+6*gs(x,y,cx+11,146,5,5);
+      z+=6*Math.exp(-Math.pow((y-94)/5,2)/2)*Math.exp(-Math.pow(dx/36,4));
+      z-=12*(gs(x,y,cx-24,106,13,8)+gs(x,y,cx+24,106,13,8));
+      z+=5*(gs(x,y,cx-36,128,12,9)+gs(x,y,cx+36,128,12,9));
+      z-=4*(gs(x,y,cx-46,84,8,14)+gs(x,y,cx+46,84,8,14));
+      z+=3.5*gs(x,y,cx,162,12,3.2)+4.5*gs(x,y,cx,171,10,3.8)-3*gs(x,y,cx,166.5,12,1.1);
+      z+=5*gs(x,y,cx,184,12,6)-2.5*gs(x,y,cx,177,11,2.3)-2*gs(x,y,cx,156,5,4);
+      // colore della pelle
+      mix(c,[234,160,146],.5*(gs(x,y,cx-36,130,16,12)+gs(x,y,cx+36,130,16,12)));
+      mix(c,[188,140,132],.28*(gs(x,y,cx-24,115,11,4)+gs(x,y,cx+24,115,11,4)));
+      mix(c,[182,100,96],.9*gs(x,y,cx,163,10,3.2));mix(c,[188,106,102],.9*gs(x,y,cx,171,8,3.6));mix(c,[118,62,58],.85*gs(x,y,cx,166.5,10,.9));
+      mix(c,[84,42,38],.7*(gs(x,y,cx-5,150,2.2,1.8)+gs(x,y,cx+5,150,2.2,1.8)));
+      const yb=93-3*Math.sin(Math.PI*Math.max(0,Math.min(1,(adx-8)/36)));
+      mix(c,[52,36,28],.92*sm(6,12,adx)*(1-sm(40,46,adx))*Math.exp(-Math.pow((y-yb)/2.6,2)/2));
+      // occhi
+      const q=Math.pow((adx-24)/9,2)+Math.pow((y-106)/4.4,2);
+      if(q<1){k=5;c[0]=236;c[1]=230;c[2]=224;const dd=(adx-24)**2+(y-106)**2;if(dd<19.4){c[0]=86;c[1]=64;c[2]=48;if(dd>11.5){c[0]=52;c[1]=40;c[2]=34}if(dd<4.8){c[0]=10;c[1]=8;c[2]=8}}}
+      else if(q<1.4&&y<106)mix(c,[44,30,26],.8*(1-sm(1,1.4,q)));
+      // capelli
+      const yh=52+26*sm(34,52,adx);
+      if(y<yh){k=2;z+=4+2.5*Math.sin(x*.8+y*.1);const st=.78+.22*Math.sin(x*1.7+Math.sin(y*.3)*3);c[0]=66*st;c[1]=44*st;c[2]=33*st}
     }
-    const nu=(x-cx)/20;
-    if(y>cy+ry*.8&&Math.abs(nu)<1){const zc=26*Math.sqrt(1-nu*nu);if(zc>z){z=zc;m=1}}
-    const su=(x-cx)/105,sv=(y-(H+30))/80,d2=su*su+sv*sv;
-    if(d2<1){const zs=55*Math.sqrt(1-d2);if(zs>z){z=zs;m=3}}
-    Z[y*W+x]=z;M[y*W+x]=m;
+    // orecchie
+    {const ex=cx+sg*58,ez=11*Math.sqrt(Math.max(0,1-Math.pow((x-ex)/7,2)-Math.pow((y-112)/19,2)));if(ez>0&&ez>z){z=ez;k=1;c[0]=206;c[1]=156;c[2]=128}}
+    // collo
+    if(y>166&&adx<28){const nz=28*Math.sqrt(1-(dx/28)**2);if(nz>z){z=nz;k=1;c[0]=206;c[1]=160;c[2]=132}}
+    // giacca e camicia
+    const yj=y-206;
+    if(yj>0){const Wj=34+yj*3.4;if(adx<Wj){const vw=6+yj*.42;
+      if(adx<vw){const zs=36*Math.sqrt(1-(dx/vw)**2);if(zs>z){z=zs;k=4;c[0]=230;c[1]=228;c[2]=224;if(adx<4&&yj>10){z+=3;c[0]=124;c[1]=44;c[2]=46}}}
+      else{const zj=70*Math.sqrt(1-(dx/Wj)**2)*Math.min(1,yj/26)+4*Math.exp(-Math.pow((adx-vw)/3,2)/2);if(zj>z){z=zj;k=3;c[0]=38;c[1]=48;c[2]=72}}}}
+    Z[i]=z;K[i]=k;A[i*3]=c[0];A[i*3+1]=c[1];A[i*3+2]=c[2];
   }
-  const NX=new Float32Array(N),NY=new Float32Array(N),NZ=new Float32Array(N);
-  const zz=i=>Z[i]<-500?0:Z[i];
-  for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){const i=y*W+x;if(!M[i])continue;
-    const zx=(zz(i+1)-zz(i-1))/2,zy=(zz(i+W)-zz(i-W))/2,l=Math.hypot(zx,zy,1);NX[i]=-zx/l;NY[i]=zy/l;NZ[i]=1/l}
-  const COL={1:[222,176,146],2:[58,40,32],3:[46,58,84],4:[38,28,26],5:[150,86,80]};
+  // normali da un campo di altezze leggermente sfumato
+  const Zb=new Float32Array(N),NX=new Float32Array(N),NY=new Float32Array(N),NZ=new Float32Array(N);
+  const zv=i=>Z[i]<-500?0:Z[i];
+  for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){const i=y*W+x;let s=0;for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)s+=zv(i+a*W+b);Zb[i]=s/9}
+  for(let y=2;y<H-2;y++)for(let x=2;x<W-2;x++){const i=y*W+x;if(!K[i])continue;
+    const zx=(Zb[i+1]-Zb[i-1])*S/2,zy=(Zb[i+W]-Zb[i-W])*S/2,l=Math.hypot(zx,zy,1);NX[i]=-zx/l;NY[i]=zy/l;NZ[i]=1/l}
   const img=ctx.createImageData(W,H),D=img.data;
   const draw=()=>{
     const az=+$('#hz').value*Math.PI/180,el=+$('#he').value*Math.PI/180,so=+$('#hs').value/100;
-    const lx=Math.sin(az)*Math.cos(el),ly=Math.sin(el),lz=Math.cos(az)*Math.cos(el),w=so*.9,amb=.04+.05*so;
-    for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x,o=i*4;let r,gc,b;
-      if(M[i]){const dot=NX[i]*lx+NY[i]*ly+NZ[i]*lz,lam=Math.max(0,Math.min(1,(dot+w)/(1+w))),I=amb+(1-amb)*lam,c=COL[M[i]];
-        r=c[0]*I*1.0;gc=c[1]*I*.93;b=c[2]*I*.82}
-      else{const gl=Math.max(0,-lz)*.45*Math.exp(-((x-cx)**2+(y-cy)**2)/(2*95*95));r=16+255*gl*.9;gc=14+255*gl*.7;b=12+255*gl*.45}
-      D[o]=r;D[o+1]=gc;D[o+2]=b;D[o+3]=255}
+    const lx=Math.sin(az)*Math.cos(el),ly=Math.sin(el),lz=Math.cos(az)*Math.cos(el);
+    const spread=.04+.5*so,wrap=so*.8,amb=.05+.05*so;
+    let hx=lx,hy=ly,hz=lz+1;const hl=Math.hypot(hx,hy,hz)||1;hx/=hl;hy/=hl;hz/=hl;
+    for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+      const i=y*W+x,o=i*4,k=K[i];let r,g,b;
+      if(k){
+        const nx=NX[i],ny=NY[i],nz=NZ[i],dot=nx*lx+ny*ly+nz*lz,z0=Z[i];let vis=1;
+        for(let s=1;s<=16;s++){const t=s*4,qx=Math.round(x+lx*t*S),qy=Math.round(y-ly*t*S);
+          if(qx<0||qx>=W||qy<0||qy>=H)break;const zk=Z[qy*W+qx];if(zk<-500)continue;
+          const v=(z0+lz*t-zk+1.5)/(spread*t+1);if(v<vis)vis=v<0?0:v}
+        const lam=Math.max(0,Math.min(1,(dot+wrap)/(1+wrap))),I=amb+(1-amb)*lam*vis;
+        const nh=Math.max(0,nx*hx+ny*hy+nz*hz),sp=(dot>0?1:0)*vis*Math.pow(nh,k===5?140:k===2?28:k===3?10:40)*(k===5?1.1:k===2?.22:k===3?.05:.2);
+        const sss=k===1?.16*Math.sqrt(Math.max(0,lam*(1-lam)))*vis:0;
+        r=A[i*3]*I*1.0+sp*255+60*sss;g=A[i*3+1]*I*.94+sp*245+10*sss;b=A[i*3+2]*I*.84+sp*225;
+      }else{
+        const gl=Math.max(0,-lz)*.5*Math.exp(-(((x/S-cx)**2)+((y/S-100)**2))/(2*100*100));
+        r=15+255*gl*.9;g=13+255*gl*.7;b=11+255*gl*.45}
+      D[o]=r>255?255:r;D[o+1]=g>255?255:g;D[o+2]=b>255?255:b;D[o+3]=255}
     ctx.putImageData(img,0,0);
     $('#azv').textContent=azLabel(+$('#hz').value);$('#elv').textContent=(+$('#he').value>=0?'sopra ':'sotto ')+Math.abs(+$('#he').value)+'°';$('#sov').textContent=Math.round(so*100)+'%';
     $('#htxt').innerHTML=headTxt(+$('#hz').value,+$('#he').value,so*100);
