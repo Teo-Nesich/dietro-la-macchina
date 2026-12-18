@@ -610,7 +610,7 @@ function renderInizio(){
   <div class="card pad">${giornata.map((s,i)=>`<div class="step"><div class="n">${i+1}</div><div><p><b>${s[0]}</b></p><p style="color:var(--mu)">${s[1]}</p></div></div>`).join('')}</div>
   <div class="sub">Percorso consigliato</div>
   <div class="card pad">${PERCORSO.map((p,i)=>`<div class="step"><div class="n">${i+1}</div><div><p><b>${p[1]}</b></p><p style="color:var(--mu)">${p[2]}</p><button class="btn ghost" data-go="${p[0]}" style="margin-top:6px;padding:7px 12px;font-size:14px">Apri</button></div></div>`).join('')}</div>
-  <div class="card pad" style="margin-top:14px"><b>Versione 12</b><p class="cap" style="margin:4px 0 10px">Se non vedi le novità, tocca il pulsante: l’app scarica la versione più recente. I progressi restano salvati.</p><button class="btn" id="refreshapp">Aggiorna l’app</button></div>
+  <div class="card pad" style="margin-top:14px"><b>Versione 13</b><p class="cap" style="margin:4px 0 10px">Se non vedi le novità, tocca il pulsante: l’app scarica la versione più recente. I progressi restano salvati.</p><button class="btn" id="refreshapp">Aggiorna l’app</button></div>
   <p class="cap" style="margin-top:14px">Le immagini e le animazioni dell’app sono schemi originali che spiegano i concetti. Alcuni aneddoti dei set sono riportati come comunemente raccontati: per le fonti precise, controlla libri e interviste dei protagonisti.</p>`;
   $('#t-inizio').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)show(b.dataset.go)});
   $('#refreshapp').addEventListener('click',async()=>{const t=$('#refreshapp');t.textContent='Aggiornamento…';try{const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()));const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()});
@@ -1454,12 +1454,51 @@ const GDEFS=`<defs>
 <radialGradient id="gx-glow"><stop offset="0" stop-color="#fff6d8" stop-opacity=".95"/><stop offset="1" stop-color="#fff6d8" stop-opacity="0"/></radialGradient>
 <filter id="gx-sil"><feColorMatrix type="matrix" values=".28 0 0 0 0  0 .28 0 0 0  0 0 .3 0 0  0 0 0 1 0"/></filter>
 <clipPath id="gx-clip"><rect width="320" height="200"/></clipPath></defs>`;
-function bgFor(sc){
- if(sc==='strada'){let b='<rect x="-120" y="-60" width="560" height="220" fill="#141b30"/><rect x="-120" y="150" width="560" height="120" fill="#26262c"/><rect x="-120" y="146" width="560" height="6" fill="#3a3a44"/>';
-  [[-30,40,56,110],[34,70,50,80],[92,30,60,120],[160,60,48,90],[214,36,52,114]].forEach((r,i)=>{b+=`<rect x="${r[0]}" y="${r[1]}" width="${r[2]}" height="${r[3]}" fill="${i%2?'#1c2440':'#222b49'}"/>`;for(let y=r[1]+10;y<r[1]+r[3]-14;y+=22)for(let x=r[0]+8;x<r[0]+r[2]-8;x+=18)b+=`<rect x="${x}" y="${y}" width="8" height="10" fill="${(x*7+y*3)%5<2?'#e9c46a':'#2d3558'}"/>`});
-  return b+'<rect x="283" y="40" width="4" height="110" fill="#3a3a44"/><circle cx="285" cy="40" r="22" fill="#ffd36a" opacity=".35"/><circle cx="285" cy="40" r="5" fill="#ffe9a8"/>'}
- if(sc==='stanza')return '<rect x="-120" y="-60" width="560" height="220" fill="#d8c09a"/><rect x="-120" y="150" width="560" height="120" fill="#8b6a46"/><rect x="-120" y="146" width="560" height="5" fill="#6a4d31"/><rect x="200" y="25" width="80" height="90" fill="#fff7d6" stroke="#7a5c3b" stroke-width="4"/><path d="M240 25V115M200 70H280" stroke="#7a5c3b" stroke-width="3"/><polygon points="200,115 280,115 310,160 160,160" fill="rgba(255,240,180,.35)"/><rect x="50" y="48" width="42" height="54" fill="#6a4a35"/><rect x="55" y="53" width="32" height="44" fill="#c9b79a"/><circle cx="71" cy="70" r="7" fill="#a68c6a"/><rect x="120" y="128" width="50" height="22" fill="#7d5a3b"/>';
- return '<rect x="-120" y="-60" width="560" height="220" fill="#a58b6e"/><rect x="-120" y="150" width="560" height="120" fill="#5b4635"/><rect x="-120" y="146" width="560" height="5" fill="#3f2f22"/><rect x="36" y="28" width="60" height="82" fill="#cfe2f2" stroke="#5a4636" stroke-width="4"/><path d="M66 28V110M36 69H96" stroke="#5a4636" stroke-width="3"/><rect x="240" y="40" width="48" height="34" fill="#6c7f58" stroke="#3c2c1f" stroke-width="3"/><rect x="132" y="128" width="104" height="7" fill="#4b3523"/><rect x="138" y="135" width="6" height="26" fill="#4b3523"/><rect x="224" y="135" width="6" height="26" fill="#4b3523"/>'}
+let SEED=(Math.random()*4294967295)>>>0;
+function newSeed(){return (Math.random()*4294967295)>>>0}
+function rngS(s){return function(){s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function bgFor(sc,seed){
+ const r=rngS((seed==null?SEED:seed)+(sc==='strada'?7:sc==='stanza'?13:29)),P=a=>a[Math.floor(r()*a.length)],R=(a,b)=>a+r()*(b-a),I=(a,b)=>Math.floor(R(a,b+1));
+ if(sc==='strada'){
+  const T=P([['#141b30','#26262c','#e9c46a',.5],['#2a1f3d','#2b2830','#ffb86b',.4],['#0d1424','#1f2228','#9fd3ff',.6],['#3a2a3f','#2d2a30','#ffcf8a',.3]]);
+  let b=`<rect x="-120" y="-60" width="560" height="220" fill="${T[0]}"/>`;
+  if(r()<.6){const mx=I(20,300),my=I(10,40);b+=`<circle cx="${mx}" cy="${my}" r="${I(7,12)}" fill="#f1ead2" opacity=".85"/>`;for(let i=0;i<14;i++)b+=`<circle cx="${I(-20,340)}" cy="${I(0,50)}" r="1" fill="#fff" opacity=".6"/>`}
+  b+=`<rect x="-120" y="150" width="560" height="120" fill="${T[1]}"/><rect x="-120" y="146" width="560" height="6" fill="#3a3a44"/>`;
+  const n=I(4,7);let x=-40;
+  for(let i=0;i<n&&x<310;i++){const w=I(42,66),h=I(60,125),y=146-h,col=P(['#1c2440','#222b49','#2a2f4e','#1a2038','#2d2740']);
+   b+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${col}"/>`;if(r()<.3)b+=`<rect x="${x}" y="${y-5}" width="${w}" height="5" fill="#15192b"/>`;
+   for(let yy=y+10;yy<146-14;yy+=22)for(let xx=x+8;xx<x+w-8;xx+=18)b+=`<rect x="${xx}" y="${yy}" width="8" height="10" fill="${r()<T[3]?T[2]:'#2d3558'}"/>`;
+   x+=w+I(-4,8)}
+  const lx=P([22,285,150+I(-10,10)>60?285:22]);
+  b+=`<rect x="${lx-2}" y="40" width="4" height="110" fill="#3a3a44"/><circle cx="${lx}" cy="40" r="22" fill="${T[2]}" opacity=".35"/><circle cx="${lx}" cy="40" r="5" fill="#fff3c4"/>`;
+  if(r()<.5)b+=`<ellipse cx="${I(60,260)}" cy="${I(156,166)}" rx="${I(18,34)}" ry="3" fill="#fff" opacity=".1"/>`;
+  return b}
+ const cuc=sc!=='stanza';
+ const WALL=cuc?P(['#a58b6e','#b49a7a','#8f9a82','#a68a8a','#9db0b8','#c4a46a']):P(['#d8c09a','#e0cfae','#c9d1c0','#d8b7b0','#b9c6d6','#e3d3a0']);
+ const FLOOR=P(['#5b4635','#6b5238','#3e4a52','#7a6a58','#4a3a30']);
+ let b=`<rect x="-120" y="-60" width="560" height="220" fill="${WALL}"/><rect x="-120" y="150" width="560" height="120" fill="${FLOOR}"/><rect x="-120" y="146" width="560" height="5" fill="#000" opacity=".28"/>`;
+ if(r()<.5)b+=`<rect x="-120" y="108" width="560" height="38" fill="#000" opacity=".1"/>`;
+ const slots=[[10,110],[120,190],[200,300]];const kinds=P([['fin','q','x'],['q','fin','x'],['x','q','fin'],['fin','x','q'],['q','x','fin']]);
+ const SKY=P(['#cfe2f2','#fff7d6','#ffd9a8','#9fb6d6','#f6e3c0']);
+ const item=(k,x0,x1)=>{const w=x1-x0,cx=I(x0,Math.max(x0,x1-64));
+  if(k==='fin'){const ww=I(46,72),hh=I(60,84),x=cx,y=I(18,32);let s=`<rect x="${x}" y="${y}" width="${ww}" height="${hh}" fill="${SKY}" stroke="#5a4636" stroke-width="4"/><path d="M${x+ww/2} ${y}V${y+hh}M${x} ${y+hh/2}H${x+ww}" stroke="#5a4636" stroke-width="3"/>`;
+   if(r()<.5){const c=P(['#8a3b3b','#3b6a8a','#6a8a3b','#c9a14a']);s+=`<path d="M${x-8} ${y-4}h10v${hh+8}h-10z M${x+ww-2} ${y-4}h10v${hh+8}h-10z" fill="${c}" opacity=".85"/>`}
+   return s+(cuc?'':`<polygon points="${x},${y+hh} ${x+ww},${y+hh} ${x+ww+28},160 ${x-32},160" fill="rgba(255,240,180,.3)"/>`)}
+  if(k==='q'){const ww=I(32,50),hh=I(38,56),x=cx,y=I(34,52),f=P(['#6a4a35','#3a2f28','#8a6a3a','#2f3b4a']);
+   return `<rect x="${x}" y="${y}" width="${ww}" height="${hh}" fill="${f}"/><rect x="${x+5}" y="${y+5}" width="${ww-10}" height="${hh-10}" fill="${P(['#c9b79a','#9fb3a4','#b9a0a8','#a8b4c8'])}"/><circle cx="${x+ww/2}" cy="${y+hh/2-3}" r="${I(5,8)}" fill="${P(['#a68c6a','#7d6a5a','#8a7a4a'])}"/>`}
+  const t=cuc?P(['pensile','mensola','orologio']):P(['libreria','lampada','pianta','porta']),x=cx;
+  if(t==='pensile')return `<rect x="${x}" y="30" width="${I(48,66)}" height="34" fill="${P(['#6c7f58','#7a5a3a','#4b6a7a'])}" stroke="#3c2c1f" stroke-width="3"/><rect x="${x+4}" y="68" width="40" height="3" fill="#3c2c1f" opacity=".6"/>`;
+  if(t==='mensola')return `<rect x="${x}" y="64" width="64" height="5" fill="#4b3523"/>`+[0,1,2].map(i=>`<rect x="${x+6+i*18}" y="${50-(i%2)*6}" width="12" height="${14+(i%2)*6}" rx="3" fill="${P(['#c9693a','#d8d2c0','#6a8a9a','#b8a24a'])}"/>`).join('');
+  if(t==='orologio')return `<circle cx="${x+20}" cy="52" r="15" fill="#efe8da" stroke="#3c2c1f" stroke-width="3"/><path d="M${x+20} 52V42M${x+20} 52l7 4" stroke="#3c2c1f" stroke-width="2"/>`;
+  if(t==='libreria')return `<rect x="${x}" y="28" width="56" height="122" fill="#5a4030"/>`+[0,1,2,3].map(i=>`<rect x="${x+4}" y="${34+i*28}" width="48" height="22" fill="#2b1f17"/>`+[0,1,2,3,4].map(j=>`<rect x="${x+6+j*9}" y="${38+i*28}" width="6" height="18" fill="${P(['#8a3b3b','#3b6a8a','#c9a14a','#5f7a4a','#d8d2c0'])}"/>`).join('')).join('');
+  if(t==='lampada')return `<rect x="${x+24}" y="86" width="3" height="64" fill="#3a3a3a"/><polygon points="${x+10},86 ${x+41},86 ${x+34},62 ${x+17},62" fill="#f1d58c"/><ellipse cx="${x+25}" cy="90" rx="26" ry="14" fill="#ffe9a8" opacity=".25"/>`;
+  if(t==='pianta')return `<rect x="${x+14}" y="124" width="26" height="26" fill="#a0552f"/>`+[[-14,-30],[0,-42],[14,-30],[-6,-18],[8,-20]].map(p=>`<ellipse cx="${x+27+p[0]}" cy="${124+p[1]}" rx="8" ry="${I(12,17)}" fill="${P(['#3f6b3a','#4f7d44','#2f5a35'])}"/>`).join('');
+  return `<rect x="${x}" y="40" width="46" height="110" fill="#6a4a35"/><rect x="${x+5}" y="46" width="36" height="98" fill="#7d5a3b"/><circle cx="${x+36}" cy="98" r="2.5" fill="#d8b94a"/>`};
+ slots.forEach((s,i)=>{if(r()<.92)b+=item(kinds[i],s[0],s[1])});
+ const side=r()<.5?[20,90]:[200,270];
+ if(cuc){const tx=I(side[0],side[1]-30);b+=`<rect x="${tx}" y="128" width="${I(80,110)}" height="7" fill="#4b3523"/><rect x="${tx+6}" y="135" width="6" height="26" fill="#4b3523"/><rect x="${tx+66}" y="135" width="6" height="26" fill="#4b3523"/>`+(r()<.6?`<rect x="${tx+14}" y="116" width="14" height="12" rx="2" fill="${P(['#d8d2c0','#c9693a','#6a8a9a'])}"/>`:'')}
+ else{const tx=I(side[0],side[1]-30);b+=`<rect x="${tx}" y="124" width="${I(46,60)}" height="26" fill="${P(['#7d5a3b','#5b4a6a','#4a6a5a'])}"/><rect x="${tx}" y="118" width="${I(46,60)}" height="8" rx="3" fill="${P(['#9a7a55','#7a6a8a','#6a8a7a'])}"/>`}
+ return b}
 const FIGC={};
 function figOf(c,pos){const u='f'+c.id+pos;if(!FIGC[u]){const o=CH;CH=c;try{FIGC[u]=fig(u)}finally{CH=o}}return FIGC[u]}
 function frameSVG(o){
@@ -1494,7 +1533,7 @@ function frameSVG(o){
  let ex='';if(o.boom)ex='<polygon points="226,0 238,0 262,52 258,56" fill="#15120f"/><rect x="250" y="46" width="22" height="9" rx="4" fill="#3a3530" transform="rotate(35 261 50)"/>';
  if(o.glass!=null)ex+=`<g transform="translate(222 118)"><rect width="16" height="30" fill="rgba(200,230,255,.25)" stroke="#dfe9f2" stroke-width="1.2"/><rect x="1" y="${30-o.glass*28}" width="14" height="${o.glass*28}" fill="rgba(110,180,230,.7)"/></g>`;
  const glow=lu==='contro'?'<ellipse cx="160" cy="70" rx="150" ry="100" fill="url(#gx-glow)"/>':'';
- return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img" aria-label="Inquadratura">${GDEFS}<g clip-path="url(#gx-clip)"><g${jt?` transform="${jt}"`:''}><g transform="${bgT}">${bgFor(o.scene||'cucina')}</g>${glow}<g transform="${figT}"${lu==='contro'?' filter="url(#gx-sil)"':''}>${figs}</g><g opacity="${k}">${ov}</g></g>${ex}<rect width="320" height="9" fill="#000"/><rect y="191" width="320" height="9" fill="#000"/></g></svg>`}
+ return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img" aria-label="Inquadratura">${GDEFS}<g clip-path="url(#gx-clip)"><g${jt?` transform="${jt}"`:''}><g transform="${bgT}">${bgFor(o.scene||'cucina',o.seed)}</g>${glow}<g transform="${figT}"${lu==='contro'?' filter="url(#gx-sil)"':''}>${figs}</g><g opacity="${k}">${ov}</g></g>${ex}<rect width="320" height="9" fill="#000"/><rect y="191" width="320" height="9" fill="#000"/></g></svg>`}
 
 /* ---------- copioni ---------- */
 const SCENES=[
@@ -1556,9 +1595,9 @@ document.addEventListener('click',e=>{const t=e.target.closest('#t-gioca [data-m
 const _s2=show;show=function(t,f){_s2(t,f);if(t==='gioca')renderGioca()};
 /* ---------- Gira la tua scena ---------- */
 function openMaker(sid,preset){const sc=SCENES.find(s=>s.id===sid);if(preset&&preset.A){const c=CHARS.find(x=>x.id===preset.A);if(c)CH=c}
- const chs=preset?preset.ch.map(x=>({...x})):sc.beats.map(()=>({piano:'PM',ang:'occhi',mov:'fissa',luce:'front'}));let cur=0;
+ const chs=preset?preset.ch.map(x=>({...x})):sc.beats.map(()=>({piano:'PM',ang:'occhi',mov:'fissa',luce:'front'}));let cur=0;let seed=(preset&&preset.ch&&preset.ch[0]&&preset.ch[0].seed!=null)?preset.ch[0].seed:newSeed();chs.forEach(c=>{if(c.seed==null)c.seed=seed});
  openSheet(sc.n,`<p class="lead">${sc.sub}. Per ogni momento scegli come lo giri, poi guarda la scena.</p>${charPicker()}<div class="chips" id="mkb">${sc.beats.map((b,i)=>`<button class="chip" data-b="${i}">Momento ${i+1}</button>`).join('')}</div>
- <div id="mkmain"><div class="fig" id="mkprev"></div><p id="mkline" style="font:italic 17px var(--ff);margin:8px 2px"></p>${[['piano','Inquadratura',PIANI],['ang','Angolo',ANGS],['mov','Movimento',MOVS],['luce','Luce',LIGHTS]].map(g=>`<div class="sub" style="margin:8px 0 0">${g[1]}</div><div class="chips" data-g="${g[0]}">${g[2].map(o=>`<button class="chip" data-v="${o[0]}">${o[1]}</button>`).join('')}</div>`).join('')}
+ <div id="mkmain"><div class="fig" id="mkprev"></div><button class="btn ghost" id="mkdice" style="margin-top:8px;padding:8px 12px">🎲 Nuova scenografia</button><p id="mkline" style="font:italic 17px var(--ff);margin:8px 2px"></p>${[['piano','Inquadratura',PIANI],['ang','Angolo',ANGS],['mov','Movimento',MOVS],['luce','Luce',LIGHTS]].map(g=>`<div class="sub" style="margin:8px 0 0">${g[1]}</div><div class="chips" data-g="${g[0]}">${g[2].map(o=>`<button class="chip" data-v="${o[0]}">${o[1]}</button>`).join('')}</div>`).join('')}
  <button class="btn" id="mkgo" style="width:100%;margin-top:12px">▶ Gira la scena</button></div><div id="mkres"></div>`,b=>{
   const prev=()=>startLoop($('#mkprev',b),()=>sceneOpts(sc,cur,chs[cur]),3000);
   const sync=()=>{$$('#mkb .chip',b).forEach((c,i)=>c.classList.toggle('on',i===cur));$('#mkline',b).textContent=sc.beats[cur].line;const gb=$('#mkgo',b);if(gb)gb.textContent=cur<sc.beats.length-1?'Momento '+(cur+2)+' ›':'▶ Gira la scena';$$('[data-g]',b).forEach(g=>$$('.chip',g).forEach(c=>c.classList.toggle('on',c.dataset.v===chs[cur][g.dataset.g])))};
@@ -1575,6 +1614,7 @@ function openMaker(sid,preset){const sc=SCENES.find(s=>s.id===sid);if(preset&&pr
    $('#mkvid',b).onclick=()=>openVideo(doSave());
    $('#mkagain',b).onclick=()=>{$('#mkres',b).innerHTML='';run()};
    $('#mkedit',b).onclick=()=>{$('#mkres',b).innerHTML='';$('#mkmain',b).hidden=false;$('#mkb',b).hidden=false;cur=0;sync();prev()}};
+  $('#mkdice',b).onclick=()=>{seed=newSeed();chs.forEach(c=>c.seed=seed)};
   sync();prev()})}
 function openFilm(it){const sc=SCENES.find(s=>s.id===it.s);const old=CH;CH=CHARS.find(x=>x.id===it.A)||CH;
  openSheet(sc.n,`<div id="fbx"></div>`,b=>{const go=()=>playFilm($('#fbx',b),sc,it.ch,()=>$('#fbx',b).insertAdjacentHTML('beforeend','<div style="margin-top:12px"><button class="btn" id="fr">↻ Rivedi</button> <button class="btn ghost" id="fv">🎞 Video</button> <button class="btn ghost" id="fm">Modifica</button></div>'));
@@ -1693,6 +1733,57 @@ function openVideo(it){const sc=SCENES.find(s=>s.id===it.s);
    $('#vmod',b).onclick=()=>{closeSheet(true);openMaker(it.s,it)};addXP(10)};
   rec.start(500);requestAnimationFrame(step)})}
 
+/* ---------- Dal cinema vero: fotogrammi storici di pubblico dominio (Wikimedia Commons) ---------- */
+const STILLS=[
+ {id:'caligari',tab:'luce',f:'CABINET_DES_DR_CALIGARI_01.jpg',t:'Il gabinetto del dottor Caligari',y:1920,d:'Robert Wiene',c:'Luci e ombre dipinte',
+  w:'In questo film le ombre non sono create dalle lampade: sono disegnate a pennello sulle scenografie. Il set è un quadro espressionista.',
+  o:['Guarda le ombre sul muro e sul pavimento: sono troppo nette e storte per essere vere.','Quando non puoi (o non vuoi) controllare la luce, puoi “dipingerla”: l’effetto è un mondo di sogno, o di incubo.'],
+  s:'La luce serve a dire come si sente il mondo, non solo a farci vedere le cose.'},
+ {id:'orlok',tab:'luce',f:'Max_Schreck_as_Count_Orlok_in_Nosferatu_–_Eine_Symphonie_des_Grauens_(1922).jpg',t:'Nosferatu, il conte Orlok',y:1922,d:'F. W. Murnau',c:'Luce, sagoma e paura',
+  w:'Il mostro è fatto soprattutto di sagoma e contrasto: pochi dettagli, un profilo che si riconosce subito.',
+  o:['Nota quanto è netto il contrasto tra la figura e lo sfondo.','Una forma riconoscibile e un’ombra grande fanno paura anche senza mostrare tutto.'],
+  s:'Mostrare poco con una luce dura spesso spaventa più che mostrare tutto.'},
+ {id:'cesare',tab:'luce',f:'The_Cabinet_of_Dr_Caligari_Conrad_Veidt.jpg',t:'Cesare, il sonnambulo',y:1920,d:'Robert Wiene',c:'Il volto e il trucco',
+  w:'Un viso pallido, occhi cerchiati di scuro, sfondo cupo. Nel cinema muto il volto deve raccontare tutto, e la luce lo aiuta.',
+  o:['Guarda dove si concentra la parte chiara del quadro: è sul volto.','Il trucco scuro attorno agli occhi funziona perché la luce lo mette in risalto.'],
+  s:'La luce porta lo sguardo dello spettatore dove serve alla storia.'},
+ {id:'maschinen',tab:'luce',f:'Horst_von_Harbou_-_Metropolis_Maschinenmensch.jpg',t:'Metropolis, la donna-macchina',y:1927,d:'Fritz Lang',c:'Luce sul metallo',
+  w:'Una superficie lucida dice molto sulla luce: i riflessi mostrano da dove arriva e disegnano le forme.',
+  o:['Osserva i punti più chiari: sono i riflessi della luce sul metallo.','Una luce di taglio fa sembrare le forme più solide e più “vere”.'],
+  s:'Dove la luce batte, vedi la forma. Dove manca, la forma sparisce.'},
+ {id:'potemkin',tab:'immagine',f:'Potemkinmarch.jpg',t:'La corazzata Potëmkin',y:1925,d:'Sergej Ėjzenštejn',c:'Campo lungo',
+  w:'La macchina sta lontana: vediamo un gruppo intero e la scalinata. Qui conta la massa, non la persona.',
+  o:['Quante persone entrano nel quadro? Nessuna ha un volto riconoscibile.','Il campo lungo mostra il luogo e la forza di un gruppo contro altri.'],
+  s:'Più sei lontano, più parli del mondo; più ti avvicini, più parli di una persona.'},
+ {id:'barnes',tab:'immagine',f:'Great_train_robbery_Barnes.jpg',t:'La grande rapina al treno',y:1903,d:'Edwin S. Porter',c:'Primo piano',
+  w:'Il bandito è inquadrato da vicino e guarda in macchina. Nel 1903 era un colpo di scena: lo spettatore si sente coinvolto.',
+  o:['La figura riempie quasi tutto il quadro: vediamo bene il gesto.','Avvicinarsi a un personaggio ci fa sentire in pericolo con lui.'],
+  s:'Vicino = emozione e tensione. Lontano = contesto.'},
+ {id:'melies',tab:'immagine',f:'Melies_color_Voyage_dans_la_lune.jpg',t:'Il viaggio sulla Luna',y:1902,d:'Georges Méliès',c:'Macchina ferma, tutto in scena',
+  w:'Inquadratura frontale e fissa, come a teatro: tutta la scena è davanti a noi e gli attori recitano per la macchina.',
+  o:['Non c’è movimento di macchina: si muove solo ciò che sta nel quadro.','I film dell’epoca erano “teatro filmato”: il linguaggio dei primi piani e dei movimenti è arrivato dopo.'],
+  s:'Prima del cinema moderno la macchina guardava e basta. Poi ha imparato a scegliere.'},
+ {id:'orlokdoor',tab:'immagine',f:'Nosferatu_(1922)_-_Count_Orlok_Standing_In_A_Wooden_Doorway.png',t:'Nosferatu sulla porta',y:1922,d:'F. W. Murnau',c:'Figura intera e cornice',
+  w:'La porta fa da cornice dentro l’inquadratura: la figura intera, incastrata nello spazio, sembra minacciosa.',
+  o:['Cerca le linee della porta: chiudono il personaggio come in una gabbia.','Una cornice dentro la cornice dà senso di trappola.'],
+  s:'Anche ciò che sta attorno al personaggio racconta qualcosa.'}
+];
+const stillURL=(f,w)=>'https://commons.wikimedia.org/wiki/Special:FilePath/'+encodeURIComponent(f).replace(/%2F/g,'/')+'?width='+(w||720);
+function stillsHTML(tab){const L=STILLS.filter(s=>s.tab===tab);
+ return `<div class="sub">Dal cinema vero</div><p class="cap" style="margin:0 0 8px">Fotogrammi di film storici di pubblico dominio. Tocca per capire cosa guardare.</p>
+ <div class="stl">${L.map(s=>`<button class="stc" data-st="${s.id}"><span class="stim"><img loading="lazy" decoding="async" alt="${esc(s.t)}" src="${stillURL(s.f,360)}" onerror="this.parentNode.classList.add('off')"></span><b>${esc(s.t)}</b><small>${s.y} · ${esc(s.c)}</small></button>`).join('')}</div>`}
+function openStill(id){const s=STILLS.find(x=>x.id===id);if(!s)return;
+ openSheet(s.t,`<div class="stbig"><img alt="${esc(s.t)}" src="${stillURL(s.f,720)}" onerror="this.parentNode.classList.add('off')"><p class="stoff">Serve internet la prima volta per vedere il fotogramma. Appena lo hai aperto resta salvato.</p></div>
+ <p class="cap">${s.y} · regia di ${esc(s.d)}</p>
+ <div class="card pad"><div class="sub" style="margin-top:0">In parole semplici</div><p style="margin:4px 0">${esc(s.w)}</p></div>
+ <div class="card pad"><div class="sub" style="margin-top:0">Cosa osservare</div><ul style="margin:6px 0 0 18px;padding:0">${s.o.map(x=>`<li style="margin:4px 0">${esc(x)}</li>`).join('')}</ul></div>
+ <div class="card pad" style="border-color:var(--ac)"><b>Da ricordare:</b> ${esc(s.s)}</div>
+ <p class="cap">Fonte: Wikimedia Commons. Film uscito prima del 1931, quindi di pubblico dominio negli Stati Uniti.</p>`)}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-st]');if(t)openStill(t.dataset.st)});
+const _rl2=renderLuce,_ri2=renderImmagine;
+renderLuce=function(){_rl2();$('#t-luce').insertAdjacentHTML('beforeend',stillsHTML('luce'))};
+renderImmagine=function(){_ri2();$('#t-immagine').insertAdjacentHTML('beforeend',stillsHTML('immagine'))};
+document.body.insertAdjacentHTML('beforeend','<style>.stl{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 10px;scroll-snap-type:x mandatory}.stc{flex:0 0 150px;scroll-snap-align:start;background:var(--s1);border:1px solid var(--ln);border-radius:12px;padding:6px;text-align:left;color:var(--tx);font:inherit}.stc b{display:block;font:700 13px var(--fb);margin:6px 2px 0}.stc small{display:block;color:var(--mu);font-size:11px;margin:2px 2px 2px}.stim,.stbig{display:block;background:#0a0a0c;border-radius:8px;overflow:hidden;position:relative;min-height:84px}.stim img{width:100%;height:96px;object-fit:cover;display:block;filter:grayscale(1) contrast(1.05)}.stbig img{width:100%;display:block;filter:grayscale(1)}.stoff{display:none;margin:0;padding:22px 14px;color:var(--mu);font-size:13px;text-align:center}.stim.off img,.stbig.off img{display:none}.stbig.off .stoff{display:block}.stim.off::after{content:"🎞";position:absolute;inset:0;display:grid;place-items:center;font-size:26px;opacity:.5}</style>');
 /* ---------- AVVIO ---------- */
 function start(data){
   renderInizio();renderRuoli();renderImmagine();renderMovimenti();renderLuce();renderRipasso();
