@@ -111,6 +111,7 @@ input[type=search]{width:100%;background:var(--s1);border:1px solid var(--ln);bo
   <section class="tab" id="t-immagine"></section>
   <section class="tab" id="t-movimenti"></section>
   <section class="tab" id="t-luce"></section>
+  <section class="tab" id="t-gioca"></section>
   <section class="tab" id="t-ripasso"></section>
 </main>
 
@@ -464,7 +465,7 @@ document.addEventListener('click',e=>{
 });
 
 /* ---------- Navigazione ---------- */
-const TABS=['inizio','ruoli','immagine','movimenti','luce','ripasso'];let CUR='inizio';
+const TABS=['inizio','ruoli','immagine','movimenti','luce','gioca','ripasso'];let CUR='inizio';
 function show(t,fromHash){
   if(!TABS.includes(t))t='inizio';CUR=t;
   $$('.tab').forEach(x=>x.classList.toggle('on',x.id==='t-'+t));
@@ -609,7 +610,7 @@ function renderInizio(){
   <div class="card pad">${giornata.map((s,i)=>`<div class="step"><div class="n">${i+1}</div><div><p><b>${s[0]}</b></p><p style="color:var(--mu)">${s[1]}</p></div></div>`).join('')}</div>
   <div class="sub">Percorso consigliato</div>
   <div class="card pad">${PERCORSO.map((p,i)=>`<div class="step"><div class="n">${i+1}</div><div><p><b>${p[1]}</b></p><p style="color:var(--mu)">${p[2]}</p><button class="btn ghost" data-go="${p[0]}" style="margin-top:6px;padding:7px 12px;font-size:14px">Apri</button></div></div>`).join('')}</div>
-  <div class="card pad" style="margin-top:14px"><b>Versione 8</b><p class="cap" style="margin:4px 0 10px">Se non vedi le novità, tocca il pulsante: l’app scarica la versione più recente. I progressi restano salvati.</p><button class="btn" id="refreshapp">Aggiorna l’app</button></div>
+  <div class="card pad" style="margin-top:14px"><b>Versione 9</b><p class="cap" style="margin:4px 0 10px">Se non vedi le novità, tocca il pulsante: l’app scarica la versione più recente. I progressi restano salvati.</p><button class="btn" id="refreshapp">Aggiorna l’app</button></div>
   <p class="cap" style="margin-top:14px">Le immagini e le animazioni dell’app sono schemi originali che spiegano i concetti. Alcuni aneddoti dei set sono riportati come comunemente raccontati: per le fonti precise, controlla libri e interviste dei protagonisti.</p>`;
   $('#t-inizio').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)show(b.dataset.go)});
   $('#refreshapp').addEventListener('click',async()=>{const t=$('#refreshapp');t.textContent='Aggiornamento…';try{const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()));const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()});
@@ -1436,6 +1437,223 @@ function setChar(id){const c=CHARS.find(x=>x.id===id);if(!c)return;CH=c;jset('dl
   if(window.headRebuild)headRebuild();const sc=$('#shotchips .chip.on');if(sc)sc.click();v8Refresh()}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-ch]');if(b)setChar(b.dataset.ch)});
 function openChars(){openSheet('Personaggio',`<p class="lead">Scegli chi vedi nelle scene: i volti reagiscono in modo diverso alla luce (capelli chiari o scuri, barba, occhiali).</p>${charPicker()}<div class="fig" style="text-align:center;padding:10px"><svg viewBox="0 0 100 200" id="chprev" style="max-width:150px;margin:auto"></svg></div><p class="cap">Prova a cambiare personaggio nella scheda Luce: la pelle chiara riflette più luce, quella scura richiede più luce per vedere i dettagli.</p>`,b=>{const r=()=>{$('#chprev',b).innerHTML=fig('pv'+Date.now())};r();b.addEventListener('click',e=>{if(e.target.closest('[data-ch]'))setTimeout(r,10)})})}
+
+/* ====================== v9: laboratorio e minigiochi ====================== */
+const LIGHTS=[['front','Morbida frontale'],['lat','Laterale'],['alto','Dall’alto'],['basso','Dal basso'],['contro','Controluce'],['notte','Notte fredda'],['calda','Calda (candela)']];
+const PIANI=[['CL','Campo lungo'],['PM','Piano medio'],['PP','Primo piano'],['DET','Dettaglio']];
+const ANGS=[['basso','Dal basso'],['occhi','Altezza occhi'],['alto','Dall’alto']];
+const MOVS=[['fissa','Ferma'],['pan','Panoramica'],['track','Carrello laterale'],['dolly','Carrello avanti'],['dollyout','Carrello indietro'],['zoom','Zoom'],['hand','A mano']];
+const NAMEOF=(L,id)=>(L.find(x=>x[0]===id)||[0,id])[1];
+const GDEFS=`<defs>
+<linearGradient id="gx-lat" x1="0" x2="1" y1="0" y2="0"><stop offset=".3" stop-color="#000" stop-opacity="0"/><stop offset=".62" stop-color="#000" stop-opacity=".7"/><stop offset="1" stop-color="#000" stop-opacity=".88"/></linearGradient>
+<linearGradient id="gx-latR" x1="1" x2="0" y1="0" y2="0"><stop offset=".3" stop-color="#000" stop-opacity="0"/><stop offset=".62" stop-color="#000" stop-opacity=".7"/><stop offset="1" stop-color="#000" stop-opacity=".88"/></linearGradient>
+<linearGradient id="gx-alto" x1="0" x2="0" y1="0" y2="1"><stop offset=".25" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".75"/></linearGradient>
+<linearGradient id="gx-basso" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".85"/><stop offset=".75" stop-color="#000" stop-opacity="0"/></linearGradient>
+<linearGradient id="gx-band" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset=".5" stop-color="#000" stop-opacity=".5"/><stop offset="1" stop-color="#000" stop-opacity="0"/></linearGradient>
+<radialGradient id="gx-vig"><stop offset=".4" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".72"/></radialGradient>
+<radialGradient id="gx-glow"><stop offset="0" stop-color="#fff6d8" stop-opacity=".95"/><stop offset="1" stop-color="#fff6d8" stop-opacity="0"/></radialGradient>
+<filter id="gx-sil"><feColorMatrix type="matrix" values=".28 0 0 0 0  0 .28 0 0 0  0 0 .3 0 0  0 0 0 1 0"/></filter>
+<clipPath id="gx-clip"><rect width="320" height="200"/></clipPath></defs>`;
+function bgFor(sc){
+ if(sc==='strada'){let b='<rect x="-120" y="-60" width="560" height="220" fill="#141b30"/><rect x="-120" y="150" width="560" height="120" fill="#26262c"/><rect x="-120" y="146" width="560" height="6" fill="#3a3a44"/>';
+  [[-30,40,56,110],[34,70,50,80],[92,30,60,120],[160,60,48,90],[214,36,52,114]].forEach((r,i)=>{b+=`<rect x="${r[0]}" y="${r[1]}" width="${r[2]}" height="${r[3]}" fill="${i%2?'#1c2440':'#222b49'}"/>`;for(let y=r[1]+10;y<r[1]+r[3]-14;y+=22)for(let x=r[0]+8;x<r[0]+r[2]-8;x+=18)b+=`<rect x="${x}" y="${y}" width="8" height="10" fill="${(x*7+y*3)%5<2?'#e9c46a':'#2d3558'}"/>`});
+  return b+'<rect x="283" y="40" width="4" height="110" fill="#3a3a44"/><circle cx="285" cy="40" r="22" fill="#ffd36a" opacity=".35"/><circle cx="285" cy="40" r="5" fill="#ffe9a8"/>'}
+ if(sc==='stanza')return '<rect x="-120" y="-60" width="560" height="220" fill="#d8c09a"/><rect x="-120" y="150" width="560" height="120" fill="#8b6a46"/><rect x="-120" y="146" width="560" height="5" fill="#6a4d31"/><rect x="200" y="25" width="80" height="90" fill="#fff7d6" stroke="#7a5c3b" stroke-width="4"/><path d="M240 25V115M200 70H280" stroke="#7a5c3b" stroke-width="3"/><polygon points="200,115 280,115 310,160 160,160" fill="rgba(255,240,180,.35)"/><rect x="50" y="48" width="42" height="54" fill="#6a4a35"/><rect x="55" y="53" width="32" height="44" fill="#c9b79a"/><circle cx="71" cy="70" r="7" fill="#a68c6a"/><rect x="120" y="128" width="50" height="22" fill="#7d5a3b"/>';
+ return '<rect x="-120" y="-60" width="560" height="220" fill="#a58b6e"/><rect x="-120" y="150" width="560" height="120" fill="#5b4635"/><rect x="-120" y="146" width="560" height="5" fill="#3f2f22"/><rect x="36" y="28" width="60" height="82" fill="#cfe2f2" stroke="#5a4636" stroke-width="4"/><path d="M66 28V110M36 69H96" stroke="#5a4636" stroke-width="3"/><rect x="240" y="40" width="48" height="34" fill="#6c7f58" stroke="#3c2c1f" stroke-width="3"/><rect x="132" y="128" width="104" height="7" fill="#4b3523"/><rect x="138" y="135" width="6" height="26" fill="#4b3523"/><rect x="224" y="135" width="6" height="26" fill="#4b3523"/>'}
+const FIGC={};
+function figOf(c,pos){const u='f'+c.id+pos;if(!FIGC[u]){const o=CH;CH=c;try{FIGC[u]=fig(u)}finally{CH=o}}return FIGC[u]}
+function frameSVG(o){
+ const A=o.A||CH,B=o.B||CHARS[(CHARS.indexOf(A)+1)%CHARS.length],p=o.p==null?.5:o.p,t=o.t||0,cast=o.cast||'AB',pi=o.piano||'PM',m=o.mov||'fissa',lu=o.luce||'front',k=o.k==null?1:o.k;
+ const ax=cast==='AB'?105:160,bx=cast==='AB'?215:160,who=(o.who==='B'||cast==='B')?'B':'A',fxW=cast==='AB'?(who==='B'?bx:ax):160;
+ let s=1,fx=160,fy=100;
+ if(pi==='PM'){s=cast==='AB'?1.9:2.3;fy=96}else if(pi==='PP'){s=4.3;fx=fxW;fy=74}else if(pi==='DET'){s=8;fx=fxW-16;fy=118}
+ fx+=o.dx||0;let sf=s,sb=s,fxf=fx,fxb=fx;const d=p-.5;
+ if(m==='pan'){fxf+=d*60;fxb+=d*60}
+ if(m==='track'){fxf+=d*60;fxb+=d*30}
+ if(m==='dolly'){sf=s*(1+.45*p);sb=s*(1+.2*p)}
+ if(m==='dollyout'){sf=s*(1.45-.45*p);sb=s*(1.2-.2*p)}
+ if(m==='zoom'){sf=sb=s*(1+.45*p)}
+ const ay=o.ang==='basso'?16:o.ang==='alto'?-18:0,fs=o.ang==='basso'?1.1:o.ang==='alto'?.9:1;
+ const br=Math.sin(t*2)*.5;
+ const place=(c,x,pos)=>`<g transform="translate(${x} ${163+br}) scale(${.55*fs}) translate(-50 -197)">${figOf(c,pos)}</g>`;
+ let figs='';if(cast==='AB')figs=place(A,ax,'a')+place(B,bx,'b');else if(cast==='A')figs=place(A,160,'a');else if(cast==='B')figs=place(B,160,'b');
+ if(o.prop==='foto')figs+=`<g transform="translate(${(who==='B'?bx:ax)-24} 110)"><rect width="13" height="16" fill="#efe8da" stroke="#5a4636" stroke-width="1.2"/><circle cx="6.5" cy="7" r="3" fill="#a68c6a"/></g>`;
+ const bgT=`translate(${160-fxb*sb} ${100-fy*sb+ay*sb}) scale(${sb})`,figT=`translate(${160-fxf*sf} ${100-fy*sf}) scale(${sf})`;
+ let jt='';if(m==='hand'){const jx=Math.sin(t*7.3)*1.8+Math.sin(t*13.1),jy=Math.sin(t*6.1+1)*1.5+Math.sin(t*17)*.8,jr=Math.sin(t*5)*.7+Math.sin(t*11)*.3;jt=`translate(${160+jx} ${100+jy}) scale(1.05) rotate(${jr}) translate(-160 -100)`}
+ const eyeY=100+(68.8-fy)*sf;
+ let ov='';
+ if(lu==='front')ov='<rect width="320" height="200" fill="#000" opacity=".1"/><rect width="320" height="200" fill="#ffd69a" opacity=".05"/>';
+ else if(lu==='lat')ov='<rect width="320" height="200" fill="url(#gx-lat)"/>';
+ else if(lu==='latR')ov='<rect width="320" height="200" fill="url(#gx-latR)"/>';
+ else if(lu==='alto')ov='<rect width="320" height="200" fill="url(#gx-alto)"/>'+(pi==='PP'?`<rect y="${eyeY-12}" width="320" height="26" fill="url(#gx-band)"/>`:'');
+ else if(lu==='basso')ov='<rect width="320" height="200" fill="url(#gx-basso)"/><rect width="320" height="200" fill="#3cff78" opacity=".1"/>';
+ else if(lu==='contro')ov='<rect width="320" height="200" fill="#000" opacity=".4"/>';
+ else if(lu==='notte')ov='<rect width="320" height="200" fill="#000" opacity=".5"/><rect width="320" height="200" fill="#2846b4" opacity=".34"/>';
+ else if(lu==='calda')ov='<rect width="320" height="200" fill="#ff9a33" opacity=".3"/><rect width="320" height="200" fill="url(#gx-vig)"/>';
+ if(o.temp)ov+=`<rect width="320" height="200" fill="${o.temp<0?'#2c4a9c':'#ff9a33'}" opacity="${Math.abs(o.temp)*.32}"/>`;
+ let ex='';if(o.boom)ex='<polygon points="226,0 238,0 262,52 258,56" fill="#15120f"/><rect x="250" y="46" width="22" height="9" rx="4" fill="#3a3530" transform="rotate(35 261 50)"/>';
+ if(o.glass!=null)ex+=`<g transform="translate(222 118)"><rect width="16" height="30" fill="rgba(200,230,255,.25)" stroke="#dfe9f2" stroke-width="1.2"/><rect x="1" y="${30-o.glass*28}" width="14" height="${o.glass*28}" fill="rgba(110,180,230,.7)"/></g>`;
+ const glow=lu==='contro'?'<ellipse cx="160" cy="70" rx="150" ry="100" fill="url(#gx-glow)"/>':'';
+ return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img" aria-label="Inquadratura">${GDEFS}<g clip-path="url(#gx-clip)"><g${jt?` transform="${jt}"`:''}><g transform="${bgT}">${bgFor(o.scene||'cucina')}</g>${glow}<g transform="${figT}"${lu==='contro'?' filter="url(#gx-sil)"':''}>${figs}</g><g opacity="${k}">${ov}</g></g>${ex}<rect width="320" height="9" fill="#000"/><rect y="191" width="320" height="9" fill="#000"/></g></svg>`}
+
+/* ---------- copioni ---------- */
+const SCENES=[
+{id:'segreto',n:'Il segreto',sub:'Una confessione in cucina',sc:'cucina',beats:[
+ {line:'Una cucina, di notte. Lei entra senza fare rumore.',cast:'A',rules:[['piano',['CL'],'Il campo lungo mostra il luogo e quanto lei è piccola in quel silenzio.','Per aprire la scena serve capire dove siamo: prova un campo lungo.'],['luce',['notte','lat'],'La luce fredda e scarsa dice subito: è notte e c’è tensione.','Una cucina di notte ha poca luce: prova “Notte fredda” o laterale.']]},
+ {line:'Lui è seduto al tavolo: “Dobbiamo parlare”.',cast:'AB',rules:[['piano',['PM'],'Il piano medio è la distanza del dialogo: vediamo entrambi.','Per due persone che parlano il piano medio è la scelta più naturale.'],['luce',['lat','alto'],'La luce laterale divide i volti: stanno allo stesso tavolo ma sono lontani.','Una luce laterale divide i volti e sottolinea la distanza tra i due.']]},
+ {line:'Lei confessa: “Sono stata io”.',cast:'A',rules:[['piano',['PP'],'Il primo piano è il momento giusto: si leggono tutte le emozioni.','La confessione è il picco emotivo: serve un primo piano.'],['mov',['dolly','zoom'],'Avvicinarsi lentamente porta lo spettatore dentro il personaggio.','Un lento avvicinamento (carrello avanti o zoom) fa sentire la pressione.']]},
+ {line:'Lui non risponde. Silenzio.',cast:'B',rules:[['mov',['fissa'],'Camera ferma: l’immobilità amplifica il silenzio.','Nel silenzio funziona meglio una camera ferma: ogni movimento lo disturba.'],['piano',['PP','DET'],'Più sei vicino, più il silenzio pesa.','Avvicinati: un primo piano o un dettaglio rende il silenzio più pesante.']]}]},
+{id:'inseg',n:'L’inseguimento',sub:'Una fuga nella notte',sc:'strada',beats:[
+ {line:'Una strada vuota. Lei cammina veloce.',cast:'A',rules:[['piano',['CL','PM'],'Non troppo vicini: serve vedere lo spazio che attraversa.','Per mostrare la strada vuota stai abbastanza lontano.'],['mov',['track'],'Il carrello laterale accompagna il suo passo.','Per accompagnare chi cammina prova il carrello laterale.']]},
+ {line:'Si volta: qualcuno la segue.',cast:'A',rules:[['mov',['pan'],'La panoramica rivela ciò che lei scopre girandosi.','Lo sguardo che si volta si segue bene con una panoramica.'],['piano',['PM','PP'],'Vicino quanto basta per leggere la paura.','Avvicinati un po’: serve leggere la paura sul volto.']]},
+ {line:'Corre.',cast:'A',rules:[['mov',['hand'],'La camera a mano trema come il suo respiro: urgenza e realismo.','Per una corsa la camera a mano dà urgenza.'],['piano',['PM'],'Il piano medio ti tiene vicino senza perdere l’azione.','Un piano medio tiene vicini senza perdere l’azione.']]},
+ {line:'Si ferma, respira.',cast:'A',rules:[['piano',['PP'],'Il primo piano mostra il fiato corto e la paura.','Fermati sul volto: un primo piano.'],['luce',['basso','notte','contro'],'Una luce dura e innaturale aumenta la tensione.','Prova una luce che inquieta: dal basso, controluce o notte fredda.']]}]},
+{id:'ricordo',n:'Il ricordo',sub:'Una stanza, una fotografia',sc:'stanza',beats:[
+ {line:'Una vecchia stanza piena di sole.',cast:'0',rules:[['piano',['CL'],'Un campo lungo mostra lo spazio da cui nascono i ricordi.','Apri con un campo lungo: mostra lo spazio.'],['luce',['calda','front'],'La luce calda e morbida dà l’idea di un tempo felice.','Una luce calda o morbida suggerisce nostalgia.']]},
+ {line:'Lui sfiora una fotografia.',cast:'A',prop:'foto',rules:[['piano',['DET','PP'],'Il dettaglio porta l’attenzione sull’oggetto che conta.','Per l’oggetto simbolo serve un dettaglio.'],['mov',['fissa','dolly'],'Calma, o un lento avvicinamento: il gesto è intimo.','Un gesto intimo chiede calma: ferma o un lento avvicinamento.']]},
+ {line:'Ricorda lei che ride.',cast:'B',rules:[['luce',['calda','front'],'Luce calda e morbida: così appare un ricordo felice.','Un ricordo felice ha luce calda e morbida.'],['piano',['PP','PM'],'Vicino al volto, per sentire quel sorriso.','Avvicinati al volto per sentire quel sorriso.']]},
+ {line:'Il sole tramonta. Resta solo.',cast:'A',rules:[['piano',['CL'],'Allontanarsi lascia il personaggio piccolo e solo.','Per la solitudine funziona un campo lungo.'],['ang',['alto'],'Dall’alto il personaggio sembra più piccolo e solo.','Prova una ripresa dall’alto: rimpicciolisce il personaggio.'],['mov',['dollyout'],'Il carrello indietro lo lascia solo nell’inquadratura.','Un carrello indietro lascia il personaggio solo.']]}]}];
+const BEATMS=3400;
+let FILM={raf:0,on:false};
+function stopFilm(){FILM.on=false;cancelAnimationFrame(FILM.raf)}
+const _sa=stopAnim;stopAnim=function(){_sa();stopFilm()};
+function sceneOpts(sc,i,ch,extra){const b=sc.beats[i];return Object.assign({scene:sc.sc,cast:b.cast,prop:b.prop,who:b.cast==='B'?'B':'A'},ch,extra)}
+function playFilm(box,sc,chs,onEnd){stopFilm();FILM.on=true;const t0=performance.now();let last=0;
+  box.innerHTML='<div class="fig" id="flmv"></div><div class="filmsub" id="flms"></div><div class="filmbar" id="flmb"></div>';
+  const loop=ts=>{if(!FILM.on)return;const e=ts-t0,n=sc.beats.length,i=Math.min(n-1,Math.floor(e/BEATMS));
+    if(e>=BEATMS*n){FILM.on=false;onEnd&&onEnd();return}
+    if(ts-last>38){last=ts;const p=(e-i*BEATMS)/BEATMS;$('#flmv',box).innerHTML=frameSVG(sceneOpts(sc,i,chs[i],{p,t:e/1000}));$('#flms',box).textContent=sc.beats[i].line;
+      $('#flmb',box).innerHTML=sc.beats.map((_,k)=>`<span><i style="width:${k<i?100:k===i?p*100:0}%"></i></span>`).join('')}
+    FILM.raf=requestAnimationFrame(loop)};FILM.raf=requestAnimationFrame(loop)}
+function evalScene(sc,chs){let tot=0,ok=0;const out=sc.beats.map((b,i)=>{const r=b.rules.map(([k,list,y,n])=>{tot++;const g=list.includes(chs[i][k]);if(g)ok++;return {g,t:g?y:n}});return r});return {score:Math.round(ok/tot*100),out}}
+
+/* ---------- XP, statistiche, utilità ---------- */
+const mulberry=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const seedOf=s=>[...s].reduce((a,c)=>(a*31+c.charCodeAt(0))|0,7);
+const xp=()=>jget('dlm.xp',0),level=()=>Math.floor(xp()/120)+1;
+function addXP(n){if(n<=0)return;const l0=level();jset('dlm.xp',xp()+n);if(level()>l0)toast('⭐ Livello '+level()+'!');markAct();progress()}
+function gstat(g,sc){const s=jget('dlm.gstat',{});s[g]=Math.max(s[g]||0,sc);jset('dlm.gstat',s)}
+BADGES.push(['gioco','🎮','Giocatore',()=>Object.keys(jget('dlm.gstat',{})).length>=1],['cinque','🕹️','Tutti i giochi',()=>Object.keys(jget('dlm.gstat',{})).length>=5],['regia','🎬','Regista esordiente',()=>jget('dlm.gal',[]).length>=1],['lv5','⭐','Livello 5',()=>level()>=5]);
+const _sf=stopFilm;let PV={raf:0,on:false};stopFilm=function(){_sf();PV.on=false;cancelAnimationFrame(PV.raf)};
+function startLoop(el,fn,spd){stopFilm();PV.on=true;let last=0;const loop=ts=>{if(!PV.on)return;if(ts-last>40){last=ts;const p=1-Math.abs(((ts/(spd||3000))%2)-1);el.innerHTML=frameSVG(Object.assign(fn(),{p,t:ts/1000}))}PV.raf=requestAnimationFrame(loop)};PV.raf=requestAnimationFrame(loop)}
+document.body.insertAdjacentHTML('beforeend','<style>.two{display:grid;grid-template-columns:1fr 1fr;gap:4px}.filmsub{text-align:center;font:italic 17px var(--ff);margin:10px 4px;min-height:48px}.filmbar{display:flex;gap:4px;margin-top:6px}.filmbar span{flex:1;height:3px;background:var(--ln);border-radius:2px;overflow:hidden}.filmbar span i{display:block;height:100%;background:var(--ac)}.gcard{display:flex;gap:12px;align-items:center;width:100%;text-align:left;padding:12px;margin:8px 0;background:var(--s1);border:1px solid var(--ln);border-radius:14px;color:var(--tx);cursor:pointer}.gcard .ic{flex:none;width:44px;height:44px;border-radius:12px;background:var(--s2);display:grid;place-items:center;font-size:22px}.gcard small{display:block;color:var(--mu)}.gcard b{font:700 16px var(--ff)}.nav button{font-size:10px}.slr{display:flex;align-items:center;gap:10px;margin:8px 0;font-size:14px;color:var(--mu)}.slr span{width:78px}</style>');
+document.querySelector('#nav button[data-t="luce"]').insertAdjacentHTML('afterend','<button data-t="gioca"><svg viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="10" rx="5"/><path d="M8 11v4M6 13h4M15.5 12h.01M18 14h.01"/></svg>Gioca</button>');
+/* ---------- scheda Gioca ---------- */
+const GAMES=[['luce','💡','Indovina la luce','Da dove arriva la luce sul volto?'],['mov','🎥','Che movimento è?','Riconosci panoramica, carrello e zoom'],['err','🔎','Salva la scena','Trova l’errore di ripresa o montaggio'],['mood','🎨','Quale umore?','Regola la luce per ottenere un’emozione'],['set','📐','Sistema il set','Posiziona camera, luce e microfono']];
+const DAILYG=['luce','mov','err','mood'];
+function renderGioca(){const x=xp(),l=level(),pct=(x%120)/120*100,dd=jget('dlm.daily',{}),isDone=dd.d===today(),gid=DAILYG[Math.abs(seedOf(today()))%DAILYG.length],g=GAMES.find(a=>a[0]===gid),st=jget('dlm.gstat',{}),gal=jget('dlm.gal',[]);
+ $('#t-gioca').innerHTML=`<h2 class="h2">Laboratorio</h2><p class="lead">Non solo studiare: qui crei e metti alla prova ciò che hai imparato.</p>
+ <div class="card pad"><div class="kv"><b>Livello ${l}</b><span>${x} XP</span></div><div class="pg" style="margin-top:6px"><i style="width:${pct}%"></i></div><p class="cap" style="margin:6px 0 0">Ogni gioco, scena e sfida dà punti esperienza.</p></div>
+ <div class="card pad" style="border-color:var(--ac)"><div class="sub" style="margin-top:0">Sfida del giorno</div><b style="font:700 18px var(--ff)">${g[1]} ${g[2]}</b><p class="cap" style="margin:4px 0 10px">${isDone?'✓ Completata oggi (+30 XP). Torna domani per la prossima.':'Cinque domande uguali per tutti, oggi: +30 XP bonus.'}</p>${isDone?'':`<button class="btn" data-gp="${gid}" data-daily="1">Gioca la sfida</button>`}</div>
+ <div class="sub">Gira la tua scena</div>${SCENES.map(s=>`<button class="gcard" data-mk="${s.id}"><span class="ic">🎬</span><span><b>${s.n}</b><small>${s.sub} · 4 momenti</small></span></button>`).join('')}
+ <div class="sub">Minigiochi</div>${GAMES.map(a=>`<button class="gcard" data-gp="${a[0]}"><span class="ic">${a[1]}</span><span><b>${a[2]}</b><small>${a[3]}${st[a[0]]!=null?' · record '+st[a[0]]:''}</small></span></button>`).join('')}
+ ${gal.length?`<div class="sub">Le tue scenette</div>${gal.map((it,i)=>`<div class="card pad"><b>${esc(SCENES.find(s=>s.id===it.s).n)}</b> <span class="pill">${it.score}%</span><div class="cap">${it.date}</div><button class="btn ghost" data-gv="${i}" style="padding:7px 12px;font-size:14px">▶ Guarda</button> <button class="btn ghost" data-gs="${i}" style="padding:7px 12px;font-size:14px">Condividi</button> <button class="btn ghost" data-gd="${i}" style="padding:7px 12px;font-size:14px">Elimina</button></div>`).join('')}`:''}`}
+document.addEventListener('click',e=>{const t=e.target.closest('#t-gioca [data-mk],#t-gioca [data-gp],#t-gioca [data-gv],#t-gioca [data-gs],#t-gioca [data-gd]');if(!t)return;
+ if(t.dataset.mk)return openMaker(t.dataset.mk);if(t.dataset.gp)return playGame(t.dataset.gp,!!t.dataset.daily);
+ const gal=jget('dlm.gal',[]),it=gal[+(t.dataset.gv||t.dataset.gs||t.dataset.gd)];
+ if(t.dataset.gv)openFilm(it);else if(t.dataset.gs)shareScene(it);else if(t.dataset.gd){gal.splice(+t.dataset.gd,1);jset('dlm.gal',gal);renderGioca()}});
+const _s2=show;show=function(t,f){_s2(t,f);if(t==='gioca')renderGioca()};
+/* ---------- Gira la tua scena ---------- */
+function openMaker(sid,preset){const sc=SCENES.find(s=>s.id===sid);if(preset&&preset.A){const c=CHARS.find(x=>x.id===preset.A);if(c)CH=c}
+ const chs=preset?preset.ch.map(x=>({...x})):sc.beats.map(()=>({piano:'PM',ang:'occhi',mov:'fissa',luce:'front'}));let cur=0;
+ openSheet(sc.n,`<p class="lead">${sc.sub}. Per ogni momento scegli come lo giri, poi guarda la scena.</p>${charPicker()}<div class="chips" id="mkb">${sc.beats.map((b,i)=>`<button class="chip" data-b="${i}">Momento ${i+1}</button>`).join('')}</div>
+ <div id="mkmain"><div class="fig" id="mkprev"></div><p id="mkline" style="font:italic 17px var(--ff);margin:8px 2px"></p>${[['piano','Inquadratura',PIANI],['ang','Angolo',ANGS],['mov','Movimento',MOVS],['luce','Luce',LIGHTS]].map(g=>`<div class="sub" style="margin:8px 0 0">${g[1]}</div><div class="chips" data-g="${g[0]}">${g[2].map(o=>`<button class="chip" data-v="${o[0]}">${o[1]}</button>`).join('')}</div>`).join('')}
+ <button class="btn" id="mkgo" style="width:100%;margin-top:12px">▶ Gira la scena</button></div><div id="mkres"></div>`,b=>{
+  const prev=()=>startLoop($('#mkprev',b),()=>sceneOpts(sc,cur,chs[cur]),3000);
+  const sync=()=>{$$('#mkb .chip',b).forEach((c,i)=>c.classList.toggle('on',i===cur));$('#mkline',b).textContent=sc.beats[cur].line;$$('[data-g]',b).forEach(g=>$$('.chip',g).forEach(c=>c.classList.toggle('on',c.dataset.v===chs[cur][g.dataset.g])))};
+  b.addEventListener('click',e=>{const bb=e.target.closest('[data-b]');if(bb){cur=+bb.dataset.b;sync();return}
+   const v=e.target.closest('[data-g] .chip');if(v){chs[cur][v.parentElement.dataset.g]=v.dataset.v;sync();return}
+   if(e.target.closest('[data-ch]'))setTimeout(()=>{if(PV.on)prev()},20)});
+  $('#mkgo',b).onclick=()=>{$('#mkmain',b).hidden=true;$('#mkb',b).hidden=true;playFilm($('#mkres',b),sc,chs,()=>finish())};
+  const finish=()=>{const ev=evalScene(sc,chs);const res=$('#mkres',b);
+   res.insertAdjacentHTML('beforeend',`<div class="card pad" style="margin-top:12px"><div class="kv"><b style="font:700 20px var(--ff)">Intesa con la scena: ${ev.score}%</b></div><p class="cap">Non esistono scelte sbagliate in assoluto: ecco cosa funziona di solito.</p>${ev.out.map((r,i)=>`<div style="margin:10px 0"><b>Momento ${i+1}</b> <span class="cap">${esc(sc.beats[i].line)}</span>${r.map(x=>`<div style="color:${x.g?'#7cc98a':'var(--ac)'};font-size:14.5px;margin:3px 0">${x.g?'✓':'→'} ${x.t}</div>`).join('')}</div>`).join('')}
+   <button class="btn" id="mksave">Salva nella galleria (+XP)</button> <button class="btn ghost" id="mkagain">Rigira</button> <button class="btn ghost" id="mkedit">Modifica</button></div>`);
+   $('#mksave',b).onclick=()=>{const gal=jget('dlm.gal',[]);const it={s:sid,ch:chs.map(c=>({...c})),A:CH.id,score:ev.score,date:new Date().toLocaleDateString('it-IT')};gal.unshift(it);jset('dlm.gal',gal.slice(0,20));addXP(20+Math.round(ev.score/10));toast('Salvata nella galleria');
+     $('#mksave',b).replaceWith(Object.assign(document.createElement('button'),{className:'btn ghost',textContent:'Condividi come immagine',onclick:()=>shareScene(it)}))};
+   $('#mkagain',b).onclick=()=>{$('#mkres',b).innerHTML='';$('#mkgo',b).onclick();};
+   $('#mkedit',b).onclick=()=>{$('#mkres',b).innerHTML='';$('#mkmain',b).hidden=false;$('#mkb',b).hidden=false;prev()}};
+  sync();prev()})}
+function openFilm(it){const sc=SCENES.find(s=>s.id===it.s);const old=CH;CH=CHARS.find(x=>x.id===it.A)||CH;
+ openSheet(sc.n,`<div id="fbx"></div>`,b=>{const go=()=>playFilm($('#fbx',b),sc,it.ch,()=>$('#fbx',b).insertAdjacentHTML('beforeend','<div style="margin-top:12px"><button class="btn" id="fr">↻ Rivedi</button> <button class="btn ghost" id="fm">Modifica</button></div>'));
+  b.addEventListener('click',e=>{if(e.target.id==='fr')go();if(e.target.id==='fm'){closeSheet(true);openMaker(it.s,it)}});go()})}
+async function shareScene(it){const sc=SCENES.find(s=>s.id===it.s),old=CH;CH=CHARS.find(x=>x.id===it.A)||CH;
+ try{toast('Preparo l’immagine…');const cv=document.createElement('canvas');cv.width=1080;cv.height=1500;const c=cv.getContext('2d');c.fillStyle='#100f0d';c.fillRect(0,0,1080,1500);
+  c.fillStyle='#e9a23b';c.font='700 54px Georgia,serif';c.fillText('Dietro la Macchina',50,92);c.fillStyle='#efe8da';c.font='700 46px Georgia,serif';c.fillText(sc.n+' · '+it.score+'%',50,160);c.fillStyle='#a89f8e';c.font='28px sans-serif';c.fillText(sc.sub+' · la mia scenetta, '+it.date,50,205);
+  const load=src=>new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=rej;im.src=src});
+  for(let i=0;i<sc.beats.length;i++){const svg=frameSVG(sceneOpts(sc,i,it.ch[i],{p:.55,t:1}));const im=await load('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg));const x=50+(i%2)*510,y=250+Math.floor(i/2)*560;
+   c.drawImage(im,x,y,480,300);c.fillStyle='#efe8da';c.font='italic 26px Georgia,serif';wrap(c,sc.beats[i].line,x,y+338,480,32);const ch=it.ch[i];c.fillStyle='#e9a23b';c.font='22px sans-serif';wrap(c,[NAMEOF(PIANI,ch.piano),NAMEOF(ANGS,ch.ang),NAMEOF(MOVS,ch.mov),NAMEOF(LIGHTS,ch.luce)].join(' · '),x,y+425,480,28)}
+  c.fillStyle='#6f685c';c.font='24px sans-serif';c.fillText('Creata con Dietro la Macchina',50,1450);
+  const blob=await new Promise(r=>cv.toBlob(r,'image/png')),f=new File([blob],'La mia scenetta.png',{type:'image/png'});
+  if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:sc.n})}else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='La mia scenetta.png';document.body.appendChild(a);a.click();a.remove();toast('Immagine scaricata')}}
+ catch(e){if(!(e&&e.name==='AbortError'))toast('Non riesco a creare l’immagine')}finally{CH=old}}
+function wrap(c,t,x,y,w,lh){const ws=t.split(' ');let l='';ws.forEach(wd=>{const tt=l?l+' '+wd:wd;if(c.measureText(tt).width>w&&l){c.fillText(l,x,y);y+=lh;l=wd}else l=tt});c.fillText(l,x,y)}
+/* ---------- minigiochi a domande ---------- */
+const LEXP={front:'Luce frontale: poche ombre, il volto appare piatto e “senza segreti”.',lat:'Luce laterale: metà volto resta in ombra, il personaggio sembra diviso o misterioso.',alto:'Dall’alto: gli occhi finiscono in ombra e il volto sembra severo.',basso:'Dal basso: è innaturale, quindi inquieta: è la luce tipica dell’horror.',contro:'Controluce: il volto è in silhouette e si stacca dallo sfondo.'};
+const MEXP={pan:'Panoramica: la camera ruota restando ferma; personaggi e sfondo scorrono insieme.',track:'Carrello laterale: la camera si sposta di lato; i personaggi vicini scorrono più dello sfondo.',dolly:'Carrello avanti: ci si avvicina davvero; lo sfondo cresce meno dei personaggi (parallasse).',dollyout:'Carrello indietro: la camera si allontana e il campo si allarga.',zoom:'Zoom: cambia la lente, tutto ingrandisce nello stesso modo, senza parallasse.',hand:'Camera a mano: piccole oscillazioni continue che danno urgenza.'};
+const ERRL={r180:'Regola dei 180° violata',jump:'Jump cut',luce:'Luce incoerente tra le inquadrature',mic:'Microfono in quadro',racc:'Errore di raccordo (oggetto)',ok:'Nessun errore'};
+function planSVG(c1,c2){const cam=(c,n,col)=>{const a=Math.atan2(70-c[1],160-c[0]),f=.38,L=100;return `<polygon points="${c[0]},${c[1]} ${c[0]+L*Math.cos(a-f)},${c[1]+L*Math.sin(a-f)} ${c[0]+L*Math.cos(a+f)},${c[1]+L*Math.sin(a+f)}" fill="${col}" opacity=".16"/><rect x="${c[0]-9}" y="${c[1]-6}" width="18" height="12" rx="2" fill="${col}"/><text x="${c[0]}" y="${c[1]+4}" font-size="10" fill="#1a1208" text-anchor="middle" font-weight="700">${n}</text>`};
+ return `<svg viewBox="0 0 320 150" role="img" aria-label="Pianta con le due posizioni della camera"><rect width="320" height="150" fill="#14110e"/><path d="M40 70H280" stroke="#a89f8e" stroke-dasharray="4 4"/><text x="282" y="66" font-size="8" fill="#a89f8e" text-anchor="end">asse tra i personaggi</text><circle cx="110" cy="70" r="9" fill="#dcbd9f"/><circle cx="210" cy="70" r="9" fill="#c28f6b"/>${cam(c1,1,'#e9a23b')}${cam(c2,2,'#4fb3a9')}</svg>`}
+const two=(a,b)=>`<div class="two"><div>${frameSVG(a)}</div><div>${frameSVG(b)}</div></div>`;
+const PUZ=[
+ ()=>({html:planSVG([160,138],[160,8]),q:'Due inquadrature dello stesso dialogo: la camera 1 e la camera 2. Cosa non va?',ans:'r180',exp:'Le due camere sono da lati opposti dell’asse: tagliando da una all’altra i personaggi sembrano scambiarsi di posto.'}),
+ ()=>({html:planSVG([90,138],[230,138]),q:'Due camere sullo stesso lato dell’asse. Che giudizio dai?',ans:'ok',exp:'Entrambe stanno sotto l’asse: la regola dei 180° è rispettata e le posizioni restano coerenti.'}),
+ ()=>({html:two({cast:'A',piano:'PM',luce:'front'},{cast:'A',piano:'PM',luce:'front',dx:-9}),q:'Due inquadrature consecutive dello stesso personaggio, quasi identiche. Cosa succede nel taglio?',ans:'jump',exp:'Stessa inquadratura con piccola differenza: il taglio “salta”. Per evitarlo cambia molto la dimensione o l’angolo (almeno 30°).'}),
+ ()=>({html:two({cast:'AB',piano:'PM',luce:'lat'},{cast:'AB',piano:'PM',luce:'latR'}),q:'Stessa stanza, stessa scena, due inquadrature. Cosa non torna?',ans:'luce',exp:'Nella prima la luce viene da sinistra, nella seconda da destra: in montaggio la luce deve restare coerente.'}),
+ ()=>({html:frameSVG({cast:'AB',piano:'PM',luce:'front',boom:true}),q:'Guarda l’inquadratura. Cosa non dovrebbe esserci?',ans:'mic',exp:'L’asta del microfono entra in quadro dall’alto: va alzata o la camera va stretta.'}),
+ ()=>({html:two({cast:'A',piano:'PM',glass:.9},{cast:'A',piano:'PM',glass:.25}),q:'Stessa scena, un momento dopo, ripresa da un’altra camera. Cosa non va?',ans:'racc',exp:'Il livello nel bicchiere cambia da un’inquadratura all’altra: errore di raccordo. Lo script supervisor serve proprio a questo.'})];
+function playGame(g,daily){
+ if(g==='mood')return runMood(daily);if(g==='set')return openSet(0);
+ const mk={luce:(i,rng)=>{const L=['front','lat','alto','basso','contro'],a=L[Math.floor(rng()*5)],c=CHARS[Math.floor(rng()*4)];return {q:'Da dove arriva la luce su questo volto?',html:frameSVG({A:c,cast:'A',piano:'PP',luce:a,scene:'cucina',p:.5}),opts:L.map(x=>[x,NAMEOF(LIGHTS,x)]),ans:a,exp:LEXP[a]}},
+  mov:(i,rng)=>{const M=Object.keys(MEXP),a=M[Math.floor(rng()*M.length)],c=CHARS[Math.floor(rng()*4)],sc=['cucina','strada','stanza'][Math.floor(rng()*3)];const o=[a,...M.filter(x=>x!==a).sort(()=>rng()-.5).slice(0,3)];return {q:'Che movimento di camera è? Guarda sfondo e personaggi.',loop:()=>({A:c,cast:'AB',piano:'CL',mov:a,scene:sc}),opts:shuffle(o).map(x=>[x,NAMEOF(MOVS,x)]),ans:a,exp:MEXP[a]}},
+  err:(i,rng,rs)=>{const idx=(rs._o=rs._o||[0,1,2,3,4,5].sort(()=>rng()-.5))[i],p=PUZ[idx]();const ids=Object.keys(ERRL),o=[p.ans,...ids.filter(x=>x!==p.ans).sort(()=>rng()-.5).slice(0,3)];return Object.assign(p,{opts:shuffle(o).map(x=>[x,ERRL[x]])})}}[g];
+ const t={luce:'Indovina la luce',mov:'Che movimento è?',err:'Salva la scena'}[g],n=daily?5:g==='err'?6:8;
+ const rng=daily?mulberry(seedOf(today())):Math.random,rs=[];for(let k=0;k<n;k++)rs.push(mk(k,rng,rs));let i=0,sc=0;
+ openSheet(t,'<div id="rg"></div>',b=>{const box=$('#rg',b);
+  const end=()=>{stopFilm();const gain=sc*10+(sc===n?20:0)+(daily?30:0);gstat(g,sc);if(daily)jset('dlm.daily',{d:today(),done:true,s:sc});addXP(gain);
+   box.innerHTML=`<h3 style="font-size:22px">Risultato: ${sc}/${n}</h3><p>${sc===n?'Perfetto: occhio da professionista.':sc>=n*.6?'Bravo: ancora qualche dettaglio.':'Si migliora: rivedi le schede e riprova.'}</p><p class="cap">+${gain} XP${daily?' (con bonus sfida)':''}</p><button class="btn" id="rg2">Gioca ancora</button> <button class="btn ghost" id="rg3">Chiudi</button>`;
+   $('#rg2',b).onclick=()=>{closeSheet(true);playGame(g,false)};$('#rg3',b).onclick=()=>closeSheet()};
+  const next=()=>{if(i>=rs.length)return end();const r=rs[i];stopFilm();
+   box.innerHTML=`<div class="kv"><span>${i+1} di ${rs.length}</span><span>Punti: ${sc}</span></div><div class="fig" id="rgf" style="margin:8px 0"></div><p style="font-weight:600;margin:6px 0">${r.q}</p><div id="rgo">${r.opts.map(o=>`<button class="opt" data-k="${o[0]}">${o[1]}</button>`).join('')}</div><div id="rgx"></div>`;
+   if(r.loop)startLoop($('#rgf',box),r.loop,2600);else $('#rgf',box).innerHTML=r.html;
+   let done=false;$('#rgo',box).onclick=e=>{const bt=e.target.closest('.opt');if(!bt||done)return;done=true;const ok=bt.dataset.k===r.ans;if(ok)sc++;$$('.opt',box).forEach(x=>{if(x.dataset.k===r.ans)x.classList.add('ok');else if(x===bt)x.classList.add('no')});
+    $('#rgx',box).innerHTML=`<div class="tip"><b>${ok?'Esatto.':'Non proprio.'}</b> ${r.exp}</div><button class="btn" id="rgn" style="margin-top:8px">${i+1>=rs.length?'Risultato':'Avanti'}</button>`;$('#rgn',box).onclick=()=>{i++;next()}}};
+  next()})}
+/* ---------- Quale umore? ---------- */
+const MOODG=[['Paura',['basso','lat'],[-1,-.15],[.6,1],'Per la paura: luce innaturale (dal basso o laterale), colori freddi e molto contrasto.'],['Nostalgia',['front','lat'],[.3,1],[0,.5],'Per la nostalgia: luce morbida, colori caldi e poco contrasto.'],['Commedia',['front','alto'],[0,.8],[0,.4],'Per la commedia: tutto ben visibile, luce morbida e poco contrasto.'],['Mistero',['lat','contro'],[-1,0],[.6,1],'Per il mistero: luce laterale o controluce, toni freddi, ombre profonde.'],['Tristezza',['lat','front'],[-1,-.1],[.3,.7],'Per la tristezza: luce spenta e fredda, contrasto medio.']];
+function runMood(daily){const rng=daily?mulberry(seedOf(today())):Math.random,list=[...MOODG].sort(()=>rng()-.5).slice(0,daily?3:4);let i=0,tot=0;
+ openSheet('Quale umore?','<div id="rm"></div>',b=>{const box=$('#rm',b),DIRS=['front','lat','alto','basso','contro'];
+  const next=()=>{if(i>=list.length){const sc=Math.round(tot/list.length);gstat('mood',sc);const gain=Math.round(sc/5)+(daily?30:0);if(daily)jset('dlm.daily',{d:today(),done:true,s:sc});addXP(gain);stopFilm();box.innerHTML=`<h3 style="font-size:22px">Punteggio: ${sc}/100</h3><p class="cap">+${gain} XP</p><button class="btn" id="rm2">Gioca ancora</button> <button class="btn ghost" id="rm3">Chiudi</button>`;$('#rm2',b).onclick=()=>{closeSheet(true);runMood(false)};$('#rm3',b).onclick=()=>closeSheet();return}
+   const m=list[i],st={luce:'front',temp:0,con:.5},c=CHARS[Math.floor(rng()*4)];
+   box.innerHTML=`<div class="kv"><span>${i+1} di ${list.length}</span></div><h3 style="font-size:20px;margin:6px 0">Dai al volto un’atmosfera di: <span style="color:var(--ac)">${m[0]}</span></h3><div class="fig" id="rmf"></div><div class="sub" style="margin:8px 0 0">Direzione della luce</div><div class="chips" id="rmd">${DIRS.map(d=>`<button class="chip ${d==='front'?'on':''}" data-d="${d}">${NAMEOF(LIGHTS,d)}</button>`).join('')}</div>
+   <div class="slr"><span>Colore</span><input class="range" type="range" id="rmt" min="-100" max="100" value="0"></div><div class="cap" style="display:flex;justify-content:space-between;margin:-4px 0 0 88px"><span>freddo</span><span>caldo</span></div><div class="slr"><span>Contrasto</span><input class="range" type="range" id="rmc" min="0" max="100" value="50"></div><button class="btn" id="rmok" style="width:100%">Controlla</button><div id="rmx"></div>`;
+   const draw=()=>{$('#rmf',box).innerHTML=frameSVG({A:c,cast:'A',piano:'PP',luce:st.luce,temp:st.temp,k:.35+st.con*1.1,scene:'cucina',p:.5})};draw();
+   $('#rmd',box).onclick=e=>{const d=e.target.closest('[data-d]');if(!d)return;st.luce=d.dataset.d;$$('#rmd .chip',box).forEach(x=>x.classList.toggle('on',x===d));draw()};
+   $('#rmt',box).oninput=e=>{st.temp=+e.target.value/100;draw()};$('#rmc',box).oninput=e=>{st.con=+e.target.value/100;draw()};
+   $('#rmok',box).onclick=()=>{const a=m[1].includes(st.luce),bt=st.temp>=m[2][0]&&st.temp<=m[2][1],cc=st.con>=m[3][0]&&st.con<=m[3][1],sc=Math.round((a+bt+cc)/3*100);tot+=sc;$('#rmok',box).hidden=true;
+    $('#rmx',box).innerHTML=`<div class="tip"><b>${sc}/100</b> · Direzione ${a?'✓':'✗'} · Colore ${bt?'✓':'✗'} · Contrasto ${cc?'✓':'✗'}<br>${m[4]}</div><button class="btn" id="rmn" style="margin-top:8px">${i+1>=list.length?'Risultato':'Avanti'}</button>`;$('#rmn',box).onclick=()=>{i++;next()}}};
+  next()})}
+/* ---------- Sistema il set ---------- */
+const SETB=[['Dialogo drammatico','Luce laterale: i due volti si dividono tra luce e ombra.',(s)=>[['Entrambi gli attori sono in inquadratura',s.inC(s.A)&&s.inC(s.B)],['La luce è fuori campo',!s.inC(s.light)],['La luce arriva di lato (55°–125° rispetto alla camera)',s.ang>=55&&s.ang<=125],['Microfono vicino agli attori ma fuori campo',!s.inC(s.mic)&&s.dm<95]]],
+ ['Ritratto morbido','Luce frontale e morbida: poche ombre, volto dolce.',(s)=>[['Entrambi gli attori sono in inquadratura',s.inC(s.A)&&s.inC(s.B)],['La luce è fuori campo',!s.inC(s.light)],['La luce è vicina alla camera (meno di 35°)',s.ang<35],['Microfono vicino agli attori ma fuori campo',!s.inC(s.mic)&&s.dm<95]]],
+ ['Controluce misterioso','La luce sta dietro i personaggi e ne disegna il contorno.',(s)=>[['Entrambi gli attori sono in inquadratura',s.inC(s.A)&&s.inC(s.B)],['La luce è fuori campo',!s.inC(s.light)],['La luce è dietro gli attori (più di 140°)',s.ang>140],['Microfono vicino agli attori ma fuori campo',!s.inC(s.mic)&&s.dm<95]]]];
+function openSet(bi){const br=SETB[bi%SETB.length];const P={cam:[160,172],light:[40,40],mic:[270,150]},A=[110,100],B=[210,100],T=[160,100],FOV=.72,DEP=135;let won=false;
+ openSheet('Sistema il set',`<h3 style="font-size:20px;margin:4px 0">${br[0]}</h3><p class="lead">${br[1]} Trascina camera, luce e microfono.</p><div class="fig"><svg viewBox="0 0 320 200" id="stsvg" style="touch-action:none"></svg></div><div id="stck" class="card pad" style="margin-top:10px"></div><div id="stx"></div>`,b=>{
+  const svg=$('#stsvg',b);const ang=(p,q)=>Math.atan2(p[1]-q[1],p[0]-q[0]);
+  const calc=()=>{const c=P.cam,a=ang(T,c);const inC=p=>{let d=Math.abs(ang(p,c)-a);if(d>Math.PI)d=2*Math.PI-d;return d<=FOV&&Math.hypot(p[0]-c[0],p[1]-c[1])<=DEP};
+   const va=ang(P.light,T),vb=ang(c,T);let d=Math.abs(va-vb);if(d>Math.PI)d=2*Math.PI-d;return {inC,A,B,light:P.light,mic:P.mic,ang:d*180/Math.PI,dm:Math.hypot(P.mic[0]-T[0],P.mic[1]-T[1])}};
+  const draw=()=>{const c=P.cam,a=ang(T,c),s=calc();
+   svg.innerHTML=`<rect width="320" height="200" fill="#14110e"/><rect x="6" y="6" width="308" height="188" fill="none" stroke="#4a4036"/><polygon points="${c[0]},${c[1]} ${c[0]+DEP*Math.cos(a-FOV)},${c[1]+DEP*Math.sin(a-FOV)} ${c[0]+DEP*Math.cos(a+FOV)},${c[1]+DEP*Math.sin(a+FOV)}" fill="rgba(233,162,59,.15)" stroke="rgba(233,162,59,.5)"/>
+   <circle cx="${A[0]}" cy="${A[1]}" r="9" fill="#dcbd9f"/><circle cx="${B[0]}" cy="${B[1]}" r="9" fill="#c28f6b"/>
+   <g data-i="cam" transform="translate(${c[0]} ${c[1]}) rotate(${a*180/Math.PI+90})"><rect x="-10" y="-7" width="20" height="14" rx="2" fill="#e9a23b"/><path d="M-5 -7L0 -14L5 -7z" fill="#e9a23b"/></g>
+   <g data-i="light"><circle cx="${P.light[0]}" cy="${P.light[1]}" r="10" fill="#ffe08a"/><path d="M${P.light[0]} ${P.light[1]-16}v-5M${P.light[0]} ${P.light[1]+16}v5M${P.light[0]-16} ${P.light[1]}h-5M${P.light[0]+16} ${P.light[1]}h5" stroke="#ffe08a" stroke-width="2"/></g>
+   <g data-i="mic"><rect x="${P.mic[0]-9}" y="${P.mic[1]-4}" width="18" height="8" rx="4" fill="#a89f8e"/><path d="M${P.mic[0]+9} ${P.mic[1]}h14" stroke="#a89f8e" stroke-width="2"/></g>
+   <text x="${c[0]}" y="${c[1]+22}" font-size="8" fill="#a89f8e" text-anchor="middle">camera</text><text x="${P.light[0]}" y="${P.light[1]+24}" font-size="8" fill="#a89f8e" text-anchor="middle">luce</text><text x="${P.mic[0]}" y="${P.mic[1]+16}" font-size="8" fill="#a89f8e" text-anchor="middle">microfono</text>`;
+   const ck=br[2](s);$('#stck',b).innerHTML=ck.map(r=>`<div style="color:${r[1]?'#7cc98a':'var(--mu)'};margin:3px 0">${r[1]?'✓':'○'} ${r[0]}</div>`).join('');
+   if(ck.every(r=>r[1])&&!won){won=true;gstat('set',(jget('dlm.gstat',{}).set||0)+1);addXP(25);$('#stx',b).innerHTML=`<div class="tip"><b>Set pronto!</b> +25 XP. ${bi+1<SETB.length?'':'Hai completato tutti gli schemi.'}</div>${bi+1<SETB.length?'<button class="btn" id="stn" style="margin-top:8px">Prossimo schema</button>':''}`;const n=$('#stn',b);if(n)n.onclick=()=>{closeSheet(true);openSet(bi+1)}}};
+  let drag=null;const pt=e=>{const r=svg.getBoundingClientRect();return [(e.clientX-r.left)/r.width*320,(e.clientY-r.top)/r.height*200]};
+  svg.addEventListener('pointerdown',e=>{const g=e.target.closest('[data-i]');if(!g)return;drag=g.dataset.i;svg.setPointerCapture(e.pointerId);e.preventDefault()});
+  svg.addEventListener('pointermove',e=>{if(!drag)return;const p=pt(e);P[drag]=[Math.max(14,Math.min(306,p[0])),Math.max(14,Math.min(186,p[1]))];draw()});
+  svg.addEventListener('pointerup',()=>{drag=null});draw()})}
 
 /* ---------- AVVIO ---------- */
 function start(data){
