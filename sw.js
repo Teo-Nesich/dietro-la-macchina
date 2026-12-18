@@ -1,7 +1,7 @@
 /* Service worker: l'app funziona offline dopo la prima apertura.
    Con internet cerca sempre la versione più recente; senza internet usa la copia salvata.
    Quando modifichi i file, cambia CACHE (es. v4) per ripulire le copie vecchie. */
-const CACHE = 'dietro-la-macchina-v9';
+const CACHE = 'dietro-la-macchina-v10';
 const FILES = [
   './',
   './index.html',

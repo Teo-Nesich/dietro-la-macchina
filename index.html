@@ -610,7 +610,7 @@ function renderInizio(){
   <div class="card pad">${giornata.map((s,i)=>`<div class="step"><div class="n">${i+1}</div><div><p><b>${s[0]}</b></p><p style="color:var(--mu)">${s[1]}</p></div></div>`).join('')}</div>
   <div class="sub">Percorso consigliato</div>
   <div class="card pad">${PERCORSO.map((p,i)=>`<div class="step"><div class="n">${i+1}</div><div><p><b>${p[1]}</b></p><p style="color:var(--mu)">${p[2]}</p><button class="btn ghost" data-go="${p[0]}" style="margin-top:6px;padding:7px 12px;font-size:14px">Apri</button></div></div>`).join('')}</div>
-  <div class="card pad" style="margin-top:14px"><b>Versione 9</b><p class="cap" style="margin:4px 0 10px">Se non vedi le novità, tocca il pulsante: l’app scarica la versione più recente. I progressi restano salvati.</p><button class="btn" id="refreshapp">Aggiorna l’app</button></div>
+  <div class="card pad" style="margin-top:14px"><b>Versione 10</b><p class="cap" style="margin:4px 0 10px">Se non vedi le novità, tocca il pulsante: l’app scarica la versione più recente. I progressi restano salvati.</p><button class="btn" id="refreshapp">Aggiorna l’app</button></div>
   <p class="cap" style="margin-top:14px">Le immagini e le animazioni dell’app sono schemi originali che spiegano i concetti. Alcuni aneddoti dei set sono riportati come comunemente raccontati: per le fonti precise, controlla libri e interviste dei protagonisti.</p>`;
   $('#t-inizio').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)show(b.dataset.go)});
   $('#refreshapp').addEventListener('click',async()=>{const t=$('#refreshapp');t.textContent='Aggiornamento…';try{const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()));const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()});
@@ -1547,11 +1547,11 @@ function renderGioca(){const x=xp(),l=level(),pct=(x%120)/120*100,dd=jget('dlm.d
  <div class="card pad" style="border-color:var(--ac)"><div class="sub" style="margin-top:0">Sfida del giorno</div><b style="font:700 18px var(--ff)">${g[1]} ${g[2]}</b><p class="cap" style="margin:4px 0 10px">${isDone?'✓ Completata oggi (+30 XP). Torna domani per la prossima.':'Cinque domande uguali per tutti, oggi: +30 XP bonus.'}</p>${isDone?'':`<button class="btn" data-gp="${gid}" data-daily="1">Gioca la sfida</button>`}</div>
  <div class="sub">Gira la tua scena</div>${SCENES.map(s=>`<button class="gcard" data-mk="${s.id}"><span class="ic">🎬</span><span><b>${s.n}</b><small>${s.sub} · 4 momenti</small></span></button>`).join('')}
  <div class="sub">Minigiochi</div>${GAMES.map(a=>`<button class="gcard" data-gp="${a[0]}"><span class="ic">${a[1]}</span><span><b>${a[2]}</b><small>${a[3]}${st[a[0]]!=null?' · record '+st[a[0]]:''}</small></span></button>`).join('')}
- ${gal.length?`<div class="sub">Le tue scenette</div>${gal.map((it,i)=>`<div class="card pad"><b>${esc(SCENES.find(s=>s.id===it.s).n)}</b> <span class="pill">${it.score}%</span><div class="cap">${it.date}</div><button class="btn ghost" data-gv="${i}" style="padding:7px 12px;font-size:14px">▶ Guarda</button> <button class="btn ghost" data-gs="${i}" style="padding:7px 12px;font-size:14px">Condividi</button> <button class="btn ghost" data-gd="${i}" style="padding:7px 12px;font-size:14px">Elimina</button></div>`).join('')}`:''}`}
-document.addEventListener('click',e=>{const t=e.target.closest('#t-gioca [data-mk],#t-gioca [data-gp],#t-gioca [data-gv],#t-gioca [data-gs],#t-gioca [data-gd]');if(!t)return;
+ ${gal.length?`<div class="sub">Le tue scenette</div>${gal.map((it,i)=>`<div class="card pad"><b>${esc(SCENES.find(s=>s.id===it.s).n)}</b> <span class="pill">${it.score}%</span><div class="cap">${it.date}</div><button class="btn ghost" data-gv="${i}" style="padding:7px 12px;font-size:14px">▶ Guarda</button> <button class="btn ghost" data-gm="${i}" style="padding:7px 12px;font-size:14px">🎞 Video</button> <button class="btn ghost" data-gs="${i}" style="padding:7px 12px;font-size:14px">Immagine</button> <button class="btn ghost" data-gd="${i}" style="padding:7px 12px;font-size:14px">Elimina</button></div>`).join('')}`:''}`}
+document.addEventListener('click',e=>{const t=e.target.closest('#t-gioca [data-mk],#t-gioca [data-gp],#t-gioca [data-gv],#t-gioca [data-gs],#t-gioca [data-gd],#t-gioca [data-gm]');if(!t)return;
  if(t.dataset.mk)return openMaker(t.dataset.mk);if(t.dataset.gp)return playGame(t.dataset.gp,!!t.dataset.daily);
- const gal=jget('dlm.gal',[]),it=gal[+(t.dataset.gv||t.dataset.gs||t.dataset.gd)];
- if(t.dataset.gv)openFilm(it);else if(t.dataset.gs)shareScene(it);else if(t.dataset.gd){gal.splice(+t.dataset.gd,1);jset('dlm.gal',gal);renderGioca()}});
+ const gal=jget('dlm.gal',[]),it=gal[+(t.dataset.gv||t.dataset.gs||t.dataset.gd||t.dataset.gm)];
+ if(t.dataset.gm)openVideo(it);else if(t.dataset.gv)openFilm(it);else if(t.dataset.gs)shareScene(it);else if(t.dataset.gd){gal.splice(+t.dataset.gd,1);jset('dlm.gal',gal);renderGioca()}});
 const _s2=show;show=function(t,f){_s2(t,f);if(t==='gioca')renderGioca()};
 /* ---------- Gira la tua scena ---------- */
 function openMaker(sid,preset){const sc=SCENES.find(s=>s.id===sid);if(preset&&preset.A){const c=CHARS.find(x=>x.id===preset.A);if(c)CH=c}
@@ -1567,15 +1567,16 @@ function openMaker(sid,preset){const sc=SCENES.find(s=>s.id===sid);if(preset&&pr
   $('#mkgo',b).onclick=()=>{$('#mkmain',b).hidden=true;$('#mkb',b).hidden=true;playFilm($('#mkres',b),sc,chs,()=>finish())};
   const finish=()=>{const ev=evalScene(sc,chs);const res=$('#mkres',b);
    res.insertAdjacentHTML('beforeend',`<div class="card pad" style="margin-top:12px"><div class="kv"><b style="font:700 20px var(--ff)">Intesa con la scena: ${ev.score}%</b></div><p class="cap">Non esistono scelte sbagliate in assoluto: ecco cosa funziona di solito.</p>${ev.out.map((r,i)=>`<div style="margin:10px 0"><b>Momento ${i+1}</b> <span class="cap">${esc(sc.beats[i].line)}</span>${r.map(x=>`<div style="color:${x.g?'#7cc98a':'var(--ac)'};font-size:14.5px;margin:3px 0">${x.g?'✓':'→'} ${x.t}</div>`).join('')}</div>`).join('')}
-   <button class="btn" id="mksave">Salva nella galleria (+XP)</button> <button class="btn ghost" id="mkagain">Rigira</button> <button class="btn ghost" id="mkedit">Modifica</button></div>`);
-   $('#mksave',b).onclick=()=>{const gal=jget('dlm.gal',[]);const it={s:sid,ch:chs.map(c=>({...c})),A:CH.id,score:ev.score,date:new Date().toLocaleDateString('it-IT')};gal.unshift(it);jset('dlm.gal',gal.slice(0,20));addXP(20+Math.round(ev.score/10));toast('Salvata nella galleria');
-     $('#mksave',b).replaceWith(Object.assign(document.createElement('button'),{className:'btn ghost',textContent:'Condividi come immagine',onclick:()=>shareScene(it)}))};
+   <button class="btn" id="mksave">Salva nella galleria (+XP)</button> <button class="btn ghost" id="mkvid">🎞 Crea video</button> <button class="btn ghost" id="mkagain">Rigira</button> <button class="btn ghost" id="mkedit">Modifica</button></div>`);
+   let saved=null;const doSave=()=>{if(saved)return saved;const gal=jget('dlm.gal',[]);const it={s:sid,ch:chs.map(c=>({...c})),A:CH.id,score:ev.score,date:new Date().toLocaleDateString('it-IT')};gal.unshift(it);jset('dlm.gal',gal.slice(0,20));addXP(20+Math.round(ev.score/10));saved=it;return it};
+   $('#mksave',b).onclick=()=>{const it=doSave();toast('Salvata nella galleria');$('#mksave',b).replaceWith(Object.assign(document.createElement('button'),{className:'btn ghost',textContent:'Condividi come immagine',onclick:()=>shareScene(it)}))};
+   $('#mkvid',b).onclick=()=>openVideo(doSave());
    $('#mkagain',b).onclick=()=>{$('#mkres',b).innerHTML='';$('#mkgo',b).onclick();};
    $('#mkedit',b).onclick=()=>{$('#mkres',b).innerHTML='';$('#mkmain',b).hidden=false;$('#mkb',b).hidden=false;prev()}};
   sync();prev()})}
 function openFilm(it){const sc=SCENES.find(s=>s.id===it.s);const old=CH;CH=CHARS.find(x=>x.id===it.A)||CH;
- openSheet(sc.n,`<div id="fbx"></div>`,b=>{const go=()=>playFilm($('#fbx',b),sc,it.ch,()=>$('#fbx',b).insertAdjacentHTML('beforeend','<div style="margin-top:12px"><button class="btn" id="fr">↻ Rivedi</button> <button class="btn ghost" id="fm">Modifica</button></div>'));
-  b.addEventListener('click',e=>{if(e.target.id==='fr')go();if(e.target.id==='fm'){closeSheet(true);openMaker(it.s,it)}});go()})}
+ openSheet(sc.n,`<div id="fbx"></div>`,b=>{const go=()=>playFilm($('#fbx',b),sc,it.ch,()=>$('#fbx',b).insertAdjacentHTML('beforeend','<div style="margin-top:12px"><button class="btn" id="fr">↻ Rivedi</button> <button class="btn ghost" id="fv">🎞 Video</button> <button class="btn ghost" id="fm">Modifica</button></div>'));
+  b.addEventListener('click',e=>{if(e.target.id==='fr')go();if(e.target.id==='fv')openVideo(it);if(e.target.id==='fm'){closeSheet(true);openMaker(it.s,it)}});go()})}
 async function shareScene(it){const sc=SCENES.find(s=>s.id===it.s),old=CH;CH=CHARS.find(x=>x.id===it.A)||CH;
  try{toast('Preparo l’immagine…');const cv=document.createElement('canvas');cv.width=1080;cv.height=1500;const c=cv.getContext('2d');c.fillStyle='#100f0d';c.fillRect(0,0,1080,1500);
   c.fillStyle='#e9a23b';c.font='700 54px Georgia,serif';c.fillText('Dietro la Macchina',50,92);c.fillStyle='#efe8da';c.font='700 46px Georgia,serif';c.fillText(sc.n+' · '+it.score+'%',50,160);c.fillStyle='#a89f8e';c.font='28px sans-serif';c.fillText(sc.sub+' · la mia scenetta, '+it.date,50,205);
@@ -1654,6 +1655,41 @@ function openSet(bi){const br=SETB[bi%SETB.length];const P={cam:[160,172],light:
   svg.addEventListener('pointerdown',e=>{const g=e.target.closest('[data-i]');if(!g)return;drag=g.dataset.i;svg.setPointerCapture(e.pointerId);e.preventDefault()});
   svg.addEventListener('pointermove',e=>{if(!drag)return;const p=pt(e);P[drag]=[Math.max(14,Math.min(306,p[0])),Math.max(14,Math.min(186,p[1]))];draw()});
   svg.addEventListener('pointerup',()=>{drag=null});draw()})}
+
+/* ---------- video della scenetta ---------- */
+function videoSupported(){return typeof MediaRecorder!=='undefined'&&HTMLCanvasElement.prototype.captureStream}
+function pickMime(){return ['video/mp4;codecs=avc1.42E01E','video/mp4','video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'].find(t=>MediaRecorder.isTypeSupported(t))||''}
+function openVideo(it){const sc=SCENES.find(s=>s.id===it.s);
+ if(!videoSupported()){toast('Questo browser non può registrare video');return}
+ openSheet('Video · '+sc.n,`<p class="lead" id="vlead">Sto registrando la scenetta in tempo reale (circa 17 secondi). Resta su questa schermata.</p><div class="fig" id="vhost"></div><div class="filmbar" id="vbar" style="margin-top:8px"><span><i style="width:0"></i></span></div><div id="vout"></div>`,b=>{
+  const char=CHARS.find(x=>x.id===it.A)||CH,W=720,H=450,TITLE=1500,END=1500,TOT=TITLE+BEATMS*sc.beats.length+END;
+  const cv=document.createElement('canvas');cv.width=W;cv.height=H;cv.style.cssText='display:block;width:100%;height:auto';$('#vhost',b).appendChild(cv);const c=cv.getContext('2d');
+  const mime=pickMime(),chunks=[];let rec,alive=true,busy=false,t0=0,done=false;
+  try{rec=new MediaRecorder(cv.captureStream(25),mime?{mimeType:mime,videoBitsPerSecond:2800000}:{})}catch(e){toast('Registrazione non disponibile');return}
+  rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+  const wrapT=(t,x,y,w,lh)=>{const ws=t.split(' ');let l='';ws.forEach(wd=>{const tt=l?l+' '+wd:wd;if(c.measureText(tt).width>w&&l){c.fillText(l,x,y);y+=lh;l=wd}else l=tt});c.fillText(l,x,y)};
+  const card=(a,bb)=>{c.fillStyle='#100f0d';c.fillRect(0,0,W,H);c.textAlign='center';c.fillStyle='#e9a23b';c.font='700 46px Georgia,serif';c.fillText(a,W/2,H/2-8);c.fillStyle='#a89f8e';c.font='24px sans-serif';c.fillText(bb,W/2,H/2+36);c.textAlign='left'};
+  const load=src=>new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=rej;im.src=src});
+  const draw=async e=>{if(busy)return;busy=true;try{
+    if(e<TITLE)card(sc.n,sc.sub);
+    else if(e>=TOT-END)card('Dietro la Macchina','Creata con l’app');
+    else{const x=e-TITLE,i=Math.min(sc.beats.length-1,Math.floor(x/BEATMS)),p=(x-i*BEATMS)/BEATMS;
+      const im=await load('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(frameSVG(sceneOpts(sc,i,it.ch[i],{A:char,p,t:e/1000}))));
+      c.drawImage(im,0,0,W,H);const g=c.createLinearGradient(0,H-110,0,H);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.75)');c.fillStyle=g;c.fillRect(0,H-110,W,110);
+      c.fillStyle='#fff';c.font='italic 27px Georgia,serif';c.textAlign='center';wrapT(sc.beats[i].line,W/2,H-52,W-80,32);c.textAlign='left'}
+  }catch(err){}busy=false};
+  const finish=()=>new Promise(r=>{rec.onstop=r;try{rec.stop()}catch(e){r()}});
+  const step=async ts=>{if(!alive)return;if(!sheetOpen||!document.body.contains(cv)){alive=false;try{rec.stop()}catch(e){}return}
+    if(!t0)t0=ts;const e=ts-t0;$('#vbar i',b).style.width=Math.min(100,e/TOT*100)+'%';
+    if(e>=TOT){alive=false;await draw(TOT-1);await new Promise(r=>setTimeout(r,200));await finish();showResult();return}
+    draw(e);requestAnimationFrame(step)};
+  const showResult=()=>{if(done)return;done=true;const type=(rec.mimeType||mime||'video/webm').split(';')[0],blob=new Blob(chunks,{type}),ext=type.includes('mp4')?'mp4':'webm',url=URL.createObjectURL(blob),file=new File([blob],'La mia scenetta.'+ext,{type});
+   $('#vlead',b).textContent='Il tuo video è pronto.';$('#vhost',b).innerHTML=`<video src="${url}" controls playsinline loop autoplay muted style="display:block;width:100%"></video>`;
+   $('#vout',b).innerHTML=`<p class="cap">${(blob.size/1048576).toFixed(1)} MB · formato ${ext.toUpperCase()}${ext==='webm'?' (si apre in Chrome e nella maggior parte dei lettori)':''}</p><button class="btn" id="vsh">Condividi</button> <button class="btn ghost" id="vdl">Scarica</button> <button class="btn ghost" id="vmod">Modifica scena</button>`;
+   $('#vsh',b).onclick=async()=>{try{if(navigator.canShare&&navigator.canShare({files:[file]}))await navigator.share({files:[file],title:sc.n});else{$('#vdl',b).click()}}catch(e){}};
+   $('#vdl',b).onclick=()=>{const a=document.createElement('a');a.href=url;a.download='La mia scenetta.'+ext;document.body.appendChild(a);a.click();a.remove();toast('Video scaricato')};
+   $('#vmod',b).onclick=()=>{closeSheet(true);openMaker(it.s,it)};addXP(10)};
+  rec.start(500);requestAnimationFrame(step)})}
 
 /* ---------- AVVIO ---------- */
 function start(data){
