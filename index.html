@@ -478,11 +478,20 @@ $('#nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)s
 addEventListener('hashchange',()=>show(location.hash.slice(1),true));
 
 /* ---------- Figure e scene SVG ---------- */
-function fig(u){return `<defs>
-<radialGradient id="${u}sk" cx=".38" cy=".35" r=".8"><stop offset="0" stop-color="#f1cfb2"/><stop offset=".6" stop-color="#d9a98a"/><stop offset="1" stop-color="#b9805f"/></radialGradient>
-<linearGradient id="${u}jk" x1="0" x2="1"><stop offset="0" stop-color="#8e9ab5"/><stop offset=".5" stop-color="#6f7c9a"/><stop offset="1" stop-color="#4f5a78"/></linearGradient>
-<linearGradient id="${u}tr" x1="0" x2="1"><stop offset="0" stop-color="#5a6074"/><stop offset="1" stop-color="#3a3f52"/></linearGradient>
-<linearGradient id="${u}hr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5d4030"/><stop offset="1" stop-color="#2a1a12"/></linearGradient>
+const jget=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};
+const jset=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const CHARS=[
+{id:'marco',n:'Marco',skin:['#f1cfb2','#d9a98a','#b9805f'],skinRGB:[224,178,150],hair:['#5d4030','#2a1a12'],hairRGB:[66,44,33],long:false,jk:['#8e9ab5','#6f7c9a','#4f5a78'],jkRGB:[38,48,72],pants:['#5a6074','#3a3f52'],shirt:'#e8e5e0',tie:'#7e2f33',glasses:false,beard:null},
+{id:'elena',n:'Elena',skin:['#f3d5bd','#dcae92','#b98466'],skinRGB:[228,182,154],hair:['#2f2018','#120b08'],hairRGB:[34,22,17],long:true,jk:['#c4685f','#a14a47','#6f2f33'],jkRGB:[92,34,38],pants:['#4a4c5c','#2e303c'],shirt:'#f1ede6',tie:null,glasses:false,beard:null},
+{id:'piero',n:'Piero',skin:['#f0cdb8','#d9a690','#b57f6b'],skinRGB:[222,172,150],hair:['#f2f2f0','#b9b9b6'],hairRGB:[225,225,222],long:false,jk:['#9aa58a','#79876a','#566348'],jkRGB:[62,74,52],pants:['#6a6355','#453f35'],shirt:'#d9d2c2',tie:null,glasses:true,beard:{c:'#e8e8e4',rgb:[226,226,222],a:.8}},
+{id:'amir',n:'Amir',skin:['#c58f6b','#9d6a49','#6c4430'],skinRGB:[160,106,76],hair:['#1d1511','#080504'],hairRGB:[24,18,15],long:false,jk:['#5fa3a8','#44858c','#2e5f66'],jkRGB:[40,80,86],pants:['#3d4350','#252932'],shirt:'#eceae4',tie:'#c9a24b',glasses:false,beard:{c:'#1c130e',rgb:[26,18,14],a:.55}}];
+let CH=CHARS.find(c=>c.id===jget('dlm.char','marco'))||CHARS[0];
+function fig(u){const c=CH,hl=c.long?`<path d="M31 22C24 42 26 66 32 84L42 66L58 66L68 84C74 66 76 42 69 22Z" fill="url(#${u}hr)"/>`:'';
+return `<defs>
+<radialGradient id="${u}sk" cx=".38" cy=".35" r=".8"><stop offset="0" stop-color="${c.skin[0]}"/><stop offset=".6" stop-color="${c.skin[1]}"/><stop offset="1" stop-color="${c.skin[2]}"/></radialGradient>
+<linearGradient id="${u}jk" x1="0" x2="1"><stop offset="0" stop-color="${c.jk[0]}"/><stop offset=".5" stop-color="${c.jk[1]}"/><stop offset="1" stop-color="${c.jk[2]}"/></linearGradient>
+<linearGradient id="${u}tr" x1="0" x2="1"><stop offset="0" stop-color="${c.pants[0]}"/><stop offset="1" stop-color="${c.pants[1]}"/></linearGradient>
+<linearGradient id="${u}hr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c.hair[0]}"/><stop offset="1" stop-color="${c.hair[1]}"/></linearGradient>
 <linearGradient id="${u}sh" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".3"/></linearGradient>
 <clipPath id="${u}hd"><path d="M50 5C63 5 68.5 15 67.5 27C66.5 38 58.5 46 50 46C41.5 46 33.5 38 32.5 27C31.5 15 37 5 50 5Z"/></clipPath></defs>
 <g style="filter:drop-shadow(0 0 1.2px rgba(255,255,255,.85))">
@@ -490,30 +499,34 @@ function fig(u){return `<defs>
 <path d="M40 118V185M60 118V185" stroke="rgba(255,255,255,.08)" stroke-width="1"/>
 <path d="M29.5 186L48 186L50 192.5Q40 197 27 194Z" fill="#17120f"/><path d="M71 186L52 186L50 192.5Q60 197 73 194Z" fill="#17120f"/>
 <path d="M28 190Q37 188.5 46 190" stroke="rgba(255,255,255,.14)" stroke-width="1" fill="none"/><path d="M72 190Q63 188.5 54 190" stroke="rgba(255,255,255,.14)" stroke-width="1" fill="none"/>
+${hl}
 <path d="M21 55Q11 82 14.5 107L26 109Q28 82 30.5 58Z" fill="url(#${u}jk)"/><path d="M79 55Q89 82 85.5 107L74 109Q72 82 69.5 58Z" fill="url(#${u}jk)"/>
-<rect x="14" y="105" width="12" height="3.2" rx="1.2" fill="#e4e1db"/><rect x="74" y="105" width="12" height="3.2" rx="1.2" fill="#e4e1db"/>
+<rect x="14" y="105" width="12" height="3.2" rx="1.2" fill="${c.shirt}"/><rect x="74" y="105" width="12" height="3.2" rx="1.2" fill="${c.shirt}"/>
 <ellipse cx="20" cy="115" rx="5.2" ry="8" fill="url(#${u}sk)"/><ellipse cx="80" cy="115" rx="5.2" ry="8" fill="url(#${u}sk)"/>
 <path d="M22 54Q50 43 78 54L81 111Q50 117 19 111Z" fill="url(#${u}jk)"/>
-<path d="M41.5 47L50 78L58.5 47L55 44L45 44Z" fill="#e8e5e0"/>
-<path d="M48.3 56L51.7 56L52.8 83L50 88L47.2 83Z" fill="#7e2f33"/>
-<path d="M36 50L50 82L41 96L31 60Z" fill="#56627f"/><path d="M64 50L50 82L59 96L69 60Z" fill="#56627f"/>
-<circle cx="50" cy="100" r="1.3" fill="#12182a"/>
+<path d="M41.5 47L50 78L58.5 47L55 44L45 44Z" fill="${c.shirt}"/>
+${c.tie?`<path d="M48.3 56L51.7 56L52.8 83L50 88L47.2 83Z" fill="${c.tie}"/>`:''}
+<path d="M36 50L50 82L41 96L31 60Z" fill="${c.jk[2]}" opacity=".55"/><path d="M64 50L50 82L59 96L69 60Z" fill="${c.jk[2]}" opacity=".55"/>
+<circle cx="50" cy="100" r="1.3" fill="rgba(0,0,0,.4)"/>
 <path d="M22 54Q50 43 78 54L81 111Q50 117 19 111Z" fill="url(#${u}sh)" opacity=".5"/>
-<path d="M43 35L57 35L58 47Q50 52 42 47Z" fill="#c08a69"/><path d="M43 35L57 35L57.5 40Q50 44 42.5 40Z" fill="rgba(0,0,0,.24)"/>
-<ellipse cx="32.8" cy="27" rx="3" ry="5.6" fill="#c9966f"/><ellipse cx="67.2" cy="27" rx="3" ry="5.6" fill="#bd8963"/>
+<path d="M43 35L57 35L58 47Q50 52 42 47Z" fill="url(#${u}sk)"/><path d="M43 35L57 35L57.5 40Q50 44 42.5 40Z" fill="rgba(0,0,0,.24)"/>
+<ellipse cx="32.8" cy="27" rx="3" ry="5.6" fill="url(#${u}sk)"/><ellipse cx="67.2" cy="27" rx="3" ry="5.6" fill="url(#${u}sk)"/>
 <path d="M50 5C63 5 68.5 15 67.5 27C66.5 38 58.5 46 50 46C41.5 46 33.5 38 32.5 27C31.5 15 37 5 50 5Z" fill="url(#${u}sk)"/>
 <g clip-path="url(#${u}hd)"><rect x="32" y="4" width="36" height="44" fill="url(#${u}sh)"/></g>
+${c.beard?`<path d="M33.5 27C34 40 42 47 50 47C58 47 66 40 66.5 27C63 36 58 36.5 50 36.5C42 36.5 37 36 33.5 27Z" fill="${c.beard.c}" opacity="${c.beard.a}"/>`:''}
 <path d="M32.5 25C30 9 40 1.5 50 1.5C61 1.5 70 9 67.5 25C66 18 62 13.5 50 12.5C40 13.5 35 18 32.5 25Z" fill="url(#${u}hr)"/>
-<path d="M38 8Q50 3 61 8" stroke="rgba(255,235,210,.22)" stroke-width="1.2" fill="none"/>
-<path d="M37.5 21.2Q42 18.6 46.5 20.6M53.5 20.6Q58 18.6 62.5 21.2" stroke="#2a1b13" stroke-width="1.7" stroke-linecap="round" fill="none"/>
+<path d="M38 8Q50 3 61 8" stroke="rgba(255,255,255,.22)" stroke-width="1.2" fill="none"/>
+<path d="M37.5 21.2Q42 18.6 46.5 20.6M53.5 20.6Q58 18.6 62.5 21.2" stroke="${c.beard&&c.beard.c==='#e8e8e4'?'#9a9a96':c.hair[1]}" stroke-width="1.7" stroke-linecap="round" fill="none"/>
 <ellipse cx="42" cy="25.2" rx="3.5" ry="1.9" fill="#efe9e2"/><ellipse cx="58" cy="25.2" rx="3.5" ry="1.9" fill="#efe9e2"/>
 <circle cx="42.2" cy="25.2" r="1.6" fill="#4b392b"/><circle cx="58.2" cy="25.2" r="1.6" fill="#4b392b"/><circle cx="42.2" cy="25.2" r=".75" fill="#0e0a09"/><circle cx="58.2" cy="25.2" r=".75" fill="#0e0a09"/>
 <path d="M38.2 24.6Q42 22.8 45.8 24.6M54.2 24.6Q58 22.8 61.8 24.6" stroke="#3a261c" stroke-width=".9" fill="none"/>
+${c.glasses?`<g fill="rgba(200,220,255,.12)" stroke="#2a2420" stroke-width="1"><circle cx="42" cy="25.2" r="5.6"/><circle cx="58" cy="25.2" r="5.6"/><path d="M47.6 24.5Q50 23.3 52.4 24.5M36.4 24.6L33 23.4M63.6 24.6L67 23.4" fill="none"/></g>`:''}
 <path d="M50 25.5Q47.6 32 47.8 34.4Q50 36.2 52.2 34.4" stroke="rgba(110,64,44,.55)" stroke-width="1" fill="none"/><ellipse cx="53.2" cy="31" rx="2" ry="4" fill="rgba(0,0,0,.08)"/>
 <path d="M45.2 39.3Q50 41.2 54.8 39.3" stroke="#8a4e48" stroke-width="1.2" stroke-linecap="round" fill="none"/><path d="M46.5 40.6Q50 42.6 53.5 40.6" stroke="rgba(190,110,100,.5)" stroke-width="1.1" fill="none"/>
+${c.long?`<path d="M32.5 25C30 9 40 1.5 50 1.5C61 1.5 70 9 67.5 25C70 40 69 52 66 56C67 40 66 26 62 17C56 12.5 44 12.5 38 17C34 26 33 40 34 56C31 52 30 40 32.5 25Z" fill="url(#${u}hr)"/>`:''}
 </g>`}
+function FIGU(){return '<g class="figg">'+fig('g'+(FIGU.n=(FIGU.n||0)+1))+'</g>'}
 
-function FIGU(){return fig("g"+(FIGU.n=(FIGU.n||0)+1))}
 const SIMPLE={
 'r:regista':'È come il capitano di una nave: tutti sanno fare il proprio lavoro, ma è lui a decidere dove si va. Sceglie cosa mostrare, come farlo sentire allo spettatore e se una scena è venuta bene.',
 'r:sceneggiatore':'Scrive la storia sulla carta: chi parla, dove, cosa succede. Il film parte da lì, come una casa parte dal progetto.',
@@ -596,7 +609,7 @@ function renderInizio(){
   <div class="card pad">${giornata.map((s,i)=>`<div class="step"><div class="n">${i+1}</div><div><p><b>${s[0]}</b></p><p style="color:var(--mu)">${s[1]}</p></div></div>`).join('')}</div>
   <div class="sub">Percorso consigliato</div>
   <div class="card pad">${PERCORSO.map((p,i)=>`<div class="step"><div class="n">${i+1}</div><div><p><b>${p[1]}</b></p><p style="color:var(--mu)">${p[2]}</p><button class="btn ghost" data-go="${p[0]}" style="margin-top:6px;padding:7px 12px;font-size:14px">Apri</button></div></div>`).join('')}</div>
-  <div class="card pad" style="margin-top:14px"><b>Versione 7</b><p class="cap" style="margin:4px 0 10px">Se non vedi le novità, tocca il pulsante: l’app scarica la versione più recente. I progressi restano salvati.</p><button class="btn" id="refreshapp">Aggiorna l’app</button></div>
+  <div class="card pad" style="margin-top:14px"><b>Versione 8</b><p class="cap" style="margin:4px 0 10px">Se non vedi le novità, tocca il pulsante: l’app scarica la versione più recente. I progressi restano salvati.</p><button class="btn" id="refreshapp">Aggiorna l’app</button></div>
   <p class="cap" style="margin-top:14px">Le immagini e le animazioni dell’app sono schemi originali che spiegano i concetti. Alcuni aneddoti dei set sono riportati come comunemente raccontati: per le fonti precise, controlla libri e interviste dei protagonisti.</p>`;
   $('#t-inizio').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)show(b.dataset.go)});
   $('#refreshapp').addEventListener('click',async()=>{const t=$('#refreshapp');t.textContent='Aggiornamento…';try{const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()));const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()});
@@ -765,7 +778,7 @@ function simPause(){simS.playing=false;cancelAnimationFrame(simS.raf);const b=$(
 function renderMovimenti(){
   $('#t-movimenti').innerHTML=`<h2 class="h2">I movimenti di macchina</h2><p class="lead">Come si muove la camera dice allo spettatore dove guardare e cosa sentire.</p>
   <div class="sub">Simulatore</div>
-  <div class="fig" id="simfig">${sceneSVG('sm')}</div>
+  ${charPicker()}<div class="fig" id="simfig">${sceneSVG('sm')}</div>
   <div class="cap" style="margin-top:10px">Dove si trova la camera, vista dall’alto:</div><div class="fig" id="simtop"></div>
   <div class="chips" id="simchips">${SIM.map((s,i)=>`<button class="chip" data-i="${i}">${s.n}</button>`).join('')}</div>
   <input type="range" class="range" id="simrange" min="0" max="100" value="0" aria-label="Posizione nel movimento">
@@ -826,7 +839,7 @@ function renderLuce(){
   <div class="chips" id="moodchips"></div>
   <div class="card pad"><p id="moodtxt" style="margin:0"></p><p class="cap" style="margin:8px 0 0">Stessa stanza, stesso personaggio, stessa posizione: cambia solo la luce.</p></div>
   <div class="sub">Muovi la luce sul volto</div>
-  <div class="fig" style="text-align:center;padding:8px"><canvas id="headcv" width="220" height="220" style="width:100%;max-width:320px;height:auto"></canvas></div>
+  ${charPicker()}<div class="fig" style="text-align:center;padding:8px"><canvas id="headcv" width="220" height="220" style="width:100%;max-width:320px;height:auto"></canvas></div>
   <div class="kv" style="margin-top:8px"><span>Da dove arriva la luce</span><b id="azv"></b></div><input type="range" class="range" id="hz" min="-180" max="180" value="50" aria-label="Direzione orizzontale della luce">
   <div class="kv"><span>Altezza</span><b id="elv"></b></div><input type="range" class="range" id="he" min="-40" max="85" value="25" aria-label="Altezza della luce">
   <div class="kv"><span>Morbidezza</span><b id="sov"></b></div><input type="range" class="range" id="hs" min="0" max="100" value="35" aria-label="Morbidezza della luce">
@@ -1031,9 +1044,9 @@ function headInit(){
   const sm=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)};
   const mix=(c,d,a)=>{c[0]+=(d[0]-c[0])*a;c[1]+=(d[1]-c[1])*a;c[2]+=(d[2]-c[2])*a};
   const hw=y=>{const t=(y-12)/180;if(t<=0||t>=1)return 0;return 58*Math.pow(Math.sin(Math.PI*Math.pow(t,.78)),.62)*(1-.22*t*t*t)};
-  const Z=new Float32Array(N).fill(-1e3),A=new Float32Array(N*3),K=new Uint8Array(N);
+  const Z=new Float32Array(N).fill(-1e3),A=new Float32Array(N*3),K=new Uint8Array(N);const Zb=new Float32Array(N),NX=new Float32Array(N),NY=new Float32Array(N),NZ=new Float32Array(N);const build=()=>{
   for(let py=0;py<H;py++)for(let px=0;px<W;px++){
-    const x=px/S,y=py/S,i=py*W+px,dx=x-cx,adx=Math.abs(dx),sg=dx<0?-1:1;let z=-1e3,k=0;const c=[224,178,150];
+    const x=px/S,y=py/S,i=py*W+px,dx=x-cx,adx=Math.abs(dx),sg=dx<0?-1:1;let z=-1e3,k=0;const c=CH.skinRGB.slice();
     const w=hw(y);
     if(w>0&&adx<w){
       const u=dx/w;z=.95*w*Math.sqrt(1-u*u);k=1;
@@ -1052,31 +1065,34 @@ function headInit(){
       mix(c,[84,42,38],.7*(gs(x,y,cx-5,150,2.2,1.8)+gs(x,y,cx+5,150,2.2,1.8)));
       const yb=93-3*Math.sin(Math.PI*Math.max(0,Math.min(1,(adx-8)/36)));
       mix(c,[52,36,28],.92*sm(6,12,adx)*(1-sm(40,46,adx))*Math.exp(-Math.pow((y-yb)/2.6,2)/2));
+      if(CH.beard){mix(c,CH.beard.rgb,CH.beard.a*sm(130,146,y)*(1-.92*gs(x,y,cx,164,12,5.5))*(y<192?1:0))}
       // occhi
       const q=Math.pow((adx-24)/9,2)+Math.pow((y-106)/4.4,2);
       if(q<1){k=5;c[0]=236;c[1]=230;c[2]=224;const dd=(adx-24)**2+(y-106)**2;if(dd<19.4){c[0]=86;c[1]=64;c[2]=48;if(dd>11.5){c[0]=52;c[1]=40;c[2]=34}if(dd<4.8){c[0]=10;c[1]=8;c[2]=8}}}
       else if(q<1.4&&y<106)mix(c,[44,30,26],.8*(1-sm(1,1.4,q)));
+      if(CH.glasses){const qg=Math.pow((adx-24)/13,2)+Math.pow((y-106)/9.5,2);if((qg>.72&&qg<1)||(y>101&&y<104.5&&adx<12)){k=2;z+=2;c[0]=24;c[1]=20;c[2]=18}}
       // capelli
       const yh=52+26*sm(34,52,adx);
-      if(y<yh){k=2;z+=4+2.5*Math.sin(x*.8+y*.1);const st=.78+.22*Math.sin(x*1.7+Math.sin(y*.3)*3);c[0]=66*st;c[1]=44*st;c[2]=33*st}
+      if(y<yh){k=2;z+=4+2.5*Math.sin(x*.8+y*.1);const st=.78+.22*Math.sin(x*1.7+Math.sin(y*.3)*3);c[0]=CH.hairRGB[0]*st;c[1]=CH.hairRGB[1]*st;c[2]=CH.hairRGB[2]*st}
     }
+    if(CH.long&&y>40&&y<205){const hx=adx-(hw(Math.min(y,170))+7),zh=22*Math.sqrt(Math.max(0,1-(hx/11)**2))+6;if(Math.abs(hx)<11&&zh>z&&(y>150||adx>hw(y)-2)){z=zh;k=2;const st=.8+.2*Math.sin(x*1.5+y*.2);c[0]=CH.hairRGB[0]*st;c[1]=CH.hairRGB[1]*st;c[2]=CH.hairRGB[2]*st}}
     // orecchie
-    {const ex=cx+sg*58,ez=11*Math.sqrt(Math.max(0,1-Math.pow((x-ex)/7,2)-Math.pow((y-112)/19,2)));if(ez>0&&ez>z){z=ez;k=1;c[0]=206;c[1]=156;c[2]=128}}
+    {const ex=cx+sg*58,ez=11*Math.sqrt(Math.max(0,1-Math.pow((x-ex)/7,2)-Math.pow((y-112)/19,2)));if(ez>0&&ez>z){z=ez;k=1;const e=CH.skinRGB;c[0]=e[0]*.92;c[1]=e[1]*.89;c[2]=e[2]*.85}}
     // collo
-    if(y>166&&adx<28){const nz=28*Math.sqrt(1-(dx/28)**2);if(nz>z){z=nz;k=1;c[0]=206;c[1]=160;c[2]=132}}
+    if(y>166&&adx<28){const nz=28*Math.sqrt(1-(dx/28)**2);if(nz>z){z=nz;k=1;const e=CH.skinRGB;c[0]=e[0]*.92;c[1]=e[1]*.9;c[2]=e[2]*.88}}
     // giacca e camicia
     const yj=y-206;
     if(yj>0){const Wj=34+yj*3.4;if(adx<Wj){const vw=6+yj*.42;
-      if(adx<vw){const zs=36*Math.sqrt(1-(dx/vw)**2);if(zs>z){z=zs;k=4;c[0]=230;c[1]=228;c[2]=224;if(adx<4&&yj>10){z+=3;c[0]=124;c[1]=44;c[2]=46}}}
-      else{const zj=70*Math.sqrt(1-(dx/Wj)**2)*Math.min(1,yj/26)+4*Math.exp(-Math.pow((adx-vw)/3,2)/2);if(zj>z){z=zj;k=3;c[0]=38;c[1]=48;c[2]=72}}}}
+      if(adx<vw){const zs=36*Math.sqrt(1-(dx/vw)**2);if(zs>z){z=zs;k=4;c[0]=230;c[1]=228;c[2]=224;if(adx<4&&yj>10&&CH.tie){z+=3;c[0]=124;c[1]=44;c[2]=46}}}
+      else{const zj=70*Math.sqrt(1-(dx/Wj)**2)*Math.min(1,yj/26)+4*Math.exp(-Math.pow((adx-vw)/3,2)/2);if(zj>z){z=zj;k=3;c[0]=CH.jkRGB[0];c[1]=CH.jkRGB[1];c[2]=CH.jkRGB[2]}}}}
     Z[i]=z;K[i]=k;A[i*3]=c[0];A[i*3+1]=c[1];A[i*3+2]=c[2];
   }
   // normali da un campo di altezze leggermente sfumato
-  const Zb=new Float32Array(N),NX=new Float32Array(N),NY=new Float32Array(N),NZ=new Float32Array(N);
   const zv=i=>Z[i]<-500?0:Z[i];
   for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){const i=y*W+x;let s=0;for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)s+=zv(i+a*W+b);Zb[i]=s/9}
   for(let y=2;y<H-2;y++)for(let x=2;x<W-2;x++){const i=y*W+x;if(!K[i])continue;
     const zx=(Zb[i+1]-Zb[i-1])*S/2,zy=(Zb[i+W]-Zb[i-W])*S/2,l=Math.hypot(zx,zy,1);NX[i]=-zx/l;NY[i]=zy/l;NZ[i]=1/l}
+  };build();
   const img=ctx.createImageData(W,H),D=img.data;
   const draw=()=>{
     const az=+$('#hz').value*Math.PI/180,el=+$('#he').value*Math.PI/180,so=+$('#hs').value/100;
@@ -1107,8 +1123,319 @@ function headInit(){
   const PRE={front:[0,5,40],tq:[45,30,40],side:[90,5,20],top:[0,75,30],under:[0,-35,30],back:[180,15,30]};
   $('#hpre').addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;headPause();const v=PRE[c.dataset.p];$('#hz').value=v[0];$('#he').value=v[1];$('#hs').value=v[2];draw()});
   $('#hplay').addEventListener('click',()=>HD.playing?headPause():headPlay());
-  draw();
+  window.headRebuild=()=>{build();draw()};draw();
 }
+
+/* ====================== v8: esperienza utente ====================== */
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const plain=h=>String(h).replace(/<[^>]+>/g,' ').replace(/&nbsp;/g,' ').replace(/\s+/g,' ').trim();
+const norm=s=>plain(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+let FAV=new Set(jget('dlm.fav',[]));
+function markAct(){const a=jget('dlm.act',[]);const t=today();if(!a.includes(t)){a.push(t);jset('dlm.act',a.slice(-90))}}
+function streak(){const a=new Set(jget('dlm.act',[]));let n=0;const d=new Date();if(!a.has(today()))d.setDate(d.getDate()-1);
+  for(;;){const k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');if(a.has(k)){n++;d.setDate(d.getDate()-1)}else break}return n}
+
+/* ---------- toast e foglio a schermo intero ---------- */
+document.body.insertAdjacentHTML('beforeend',`<style>
+.hbtns{display:flex;gap:6px;align-items:center}.hbtns button{background:var(--s1);border:1px solid var(--ln);color:var(--tx);border-radius:10px;min-width:36px;height:34px;font-size:15px;cursor:pointer;padding:0 8px}
+#sheet{position:fixed;inset:0;z-index:60;background:var(--bg);overflow:auto;padding:0 0 40px}#sheet[hidden]{display:none}
+#sheet .sh-top{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 10px) 14px 10px;background:linear-gradient(var(--bg) 75%,transparent)}
+#sheet .sh-top button{background:var(--s1);border:1px solid var(--ln);border-radius:10px;padding:7px 12px;color:var(--tx);cursor:pointer}
+#sheet .sh-top b{font:700 18px var(--ff)}#shbody{max-width:720px;margin:0 auto;padding:4px 16px}
+#toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);z-index:80;background:var(--ac);color:#1a1208;padding:10px 16px;border-radius:24px;font-weight:600;font-size:14.5px;max-width:90vw;text-align:center;box-shadow:0 6px 24px rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .3s}#toast.on{opacity:1}
+#gpop{position:fixed;left:10px;right:10px;bottom:84px;z-index:70;background:var(--s2);border:1px solid var(--ac);border-radius:14px;padding:12px 14px;box-shadow:0 8px 30px rgba(0,0,0,.6);max-width:700px;margin:auto}#gpop[hidden]{display:none}
+#gpop b{color:var(--ac);font:700 16px var(--ff)}#gpop p{margin:4px 0 0;font-size:15px}
+.gl{border-bottom:1.5px dotted var(--ac);cursor:help}
+details.card{scroll-margin-top:84px}
+.favbtn{margin-top:12px;width:100%;padding:9px;border-radius:10px;border:1px solid var(--ln);background:transparent;color:var(--mu);cursor:pointer}.favbtn.on{color:var(--ac);border-color:var(--ac)}
+.pg{height:8px;background:var(--ln);border-radius:6px;overflow:hidden}.pg i{display:block;height:100%;background:var(--ac)}
+.prow{display:grid;grid-template-columns:96px 1fr 44px;gap:8px;align-items:center;font-size:14px;margin:7px 0}.prow span:last-child{text-align:right;color:var(--mu)}
+.badge{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--ln);border-radius:20px;padding:4px 10px;margin:3px 3px 0 0;font-size:13px;color:var(--mu)}.badge.on{border-color:var(--ac);color:var(--tx);background:rgba(233,162,59,.12)}
+.tools{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}.tools button{background:var(--s1);border:1px solid var(--ln);border-radius:14px;padding:14px 10px;text-align:left;cursor:pointer;color:var(--tx)}.tools button b{display:block;font:700 15px var(--ff)}.tools button small{color:var(--mu);font-size:12.5px}
+.rs{display:flex;align-items:center;gap:10px;background:var(--s1);border:1px solid var(--ln);border-radius:12px;padding:10px 12px;margin:6px 0;width:100%;text-align:left;cursor:pointer;color:var(--tx)}
+.rs .lb{flex:none;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ac);width:74px}.rs small{display:block;color:var(--mu)}
+.phb{background:var(--s1);border:1px solid var(--ln);border-radius:10px;padding:8px 4px;text-align:center;font-size:12px;color:var(--mu);cursor:pointer}.phb.on{border-color:var(--ac);color:var(--tx)}.phb b{display:block;color:var(--ac);font:700 13px var(--ff)}
+.dayrow{display:flex;gap:12px;align-items:center;padding:12px;margin:8px 0;background:var(--s1);border:1px solid var(--ln);border-radius:14px;width:100%;text-align:left;cursor:pointer;color:var(--tx)}
+.dayrow .n{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--s2);color:var(--ac);font:700 15px var(--ff)}.dayrow.done .n{background:var(--ac);color:#1a1208}.dayrow.cur{border-color:var(--ac)}.dayrow small{display:block;color:var(--mu)}
+.chk{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--ln)}.chk input{width:20px;height:20px;accent-color:var(--ac);margin-top:2px;flex:none}
+textarea,input[type=text]{width:100%;background:var(--s1);border:1px solid var(--ln);border-radius:12px;color:var(--tx);padding:10px 12px;font:inherit;margin:6px 0}
+.charp{margin:6px 0 2px;padding-bottom:0}
+@keyframes dFade{from{opacity:0}to{opacity:1}}@keyframes dGrow{from{transform:scaleX(0)}to{transform:scaleX(1)}}@keyframes dPulse{0%,100%{opacity:.35}50%{opacity:.9}}
+@keyframes dWalk{0%,100%{transform:translate(0,0)}50%{transform:translate(34px,6px)}}@keyframes dWalk2{0%,100%{transform:translate(0,0)}50%{transform:translate(-28px,-6px)}}
+@keyframes dClap{0%,55%{transform:rotate(-26deg)}70%,100%{transform:rotate(0)}}@keyframes dFlash{0%,64%{opacity:0}70%{opacity:.8}100%{opacity:0}}
+@keyframes dPlay{from{transform:translateX(0)}to{transform:translateX(220px)}}@keyframes dSlide{from{transform:translateX(40px);opacity:0}to{transform:none;opacity:1}}
+@keyframes dWave{0%,100%{transform:scaleY(.4)}50%{transform:scaleY(1)}}
+</style><div id="sheet" hidden><div class="sh-top"><button id="shback">‹ Indietro</button><b id="shtitle"></b></div><div id="shbody"></div></div><div id="toast"></div><div id="gpop" hidden></div>`);
+let toastT=0;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),3200)}
+let sheetOpen=false,sheetPushed=false;
+function openSheet(title,html,mount){$('#shtitle').textContent=title;$('#shbody').innerHTML=html;$('#sheet').hidden=false;$('#sheet').scrollTop=0;document.body.style.overflow='hidden';
+  if(!sheetOpen){try{history.pushState({sheet:1},'',location.href);sheetPushed=true}catch(e){sheetPushed=false}}sheetOpen=true;if(mount)mount($('#shbody'));glossify($('#shbody'))}
+function closeSheet(fromPop){if(!sheetOpen)return;sheetOpen=false;$('#sheet').hidden=true;document.body.style.overflow='';stopAnim&&stopAnim();
+  if(sheetPushed&&!fromPop){sheetPushed=false;try{history.back()}catch(e){}}else sheetPushed=false;v8Refresh()}
+$('#shback').addEventListener('click',()=>closeSheet());
+addEventListener('popstate',()=>{if(sheetOpen)closeSheet(true)});
+
+/* ---------- indice per ricerca, titoli e salti ---------- */
+let IDX=null;
+function buildIdx(){if(IDX)return IDX;const L=[];
+  ROLES.forEach(r=>L.push({k:'r:'+r.id,lb:'Ruolo',t:r.nome,x:[r.en,r.s,r.compiti.join(' '),r.come,r.ex.map(e=>e.join(' ')).join(' '),SIMPLE['r:'+r.id]||''].join(' ')}));
+  SHOTS.forEach(s=>L.push({k:'s:'+s.id,lb:'Inquadratura',t:s.nome,x:[s.ab,s.en,s.d,s.u,s.ex,SIMPLE['s:'+s.id]||''].join(' ')}));
+  MOVES.forEach(m=>L.push({k:'m:'+m.id,lb:'Movimento',t:m.n,x:[m.en,m.how,m.eff,m.ex,SIMPLE['m:'+m.id]||''].join(' ')}));
+  LUCE_CONC.forEach(c=>L.push({k:'l:'+c.id,lb:'Luce',t:c.n,x:c.d+' '+(SIMPLE['l:'+c.id]||'')}));
+  CASI.forEach(c=>L.push({k:'l:'+c.id,lb:'Luce',t:c.n,x:c.d}));
+  FILMS.forEach(f=>L.push({k:'f:'+f.id,lb:'Film',t:f.t+' ('+f.y+')',x:f.r+' '+f.w}));
+  GLOSS.forEach(g=>L.push({k:'g:'+g[0],lb:'Glossario',t:g[0],x:g[1]}));
+  if(typeof DAYS!=='undefined')DAYS.forEach((d,i)=>L.push({k:'d:'+i,lb:'Lezione',t:'Giorno '+(i+1)+': '+d.t,x:d.goal+' '+d.les.join(' ')}));
+  L.forEach(i=>{i.n=norm(i.t+' '+i.x);i.nt=norm(i.t)});IDX=L;return L}
+function titleOf(k){const i=buildIdx().find(x=>x.k===k);return i?i.t:k}
+function goTo(k){
+  const m=k.slice(0,2),id=k.slice(2);
+  if(m==='d:'){return openDay(+id)}closeSheet(true);
+  if(m==='s:'){show('immagine');setTimeout(()=>{const i=SHOTS.findIndex(s=>s.id===id);const c=$('#shotchips .chip[data-i="'+i+'"]');if(c)c.click();const f=$('#shotfig');if(f)f.scrollIntoView({block:'center'})},60);return}
+  const tab={'r:':'ruoli','m:':'movimenti','l:':'luce','f:':'ripasso'}[m];if(!tab)return;
+  if(m==='r:'){ROLEG='tutti';renderRoleList()}
+  show(tab);setTimeout(()=>{v8Post();const b=$('[data-done="'+k+'"]');const d=b&&b.closest('details');if(d){d.open=true;d.scrollIntoView({block:'start'})}},80)}
+function openSearch(){
+  openSheet('Cerca',`<input type="search" id="v8q" placeholder="Es. dolly, controluce, regista, Kubrick" autocomplete="off"><div id="v8res" style="margin-top:10px"></div>`,b=>{
+    const inp=$('#v8q',b),res=$('#v8res',b);
+    const run=()=>{const q=norm(inp.value);if(q.length<2){res.innerHTML='<p class="cap">Scrivi almeno due lettere: cerco in ruoli, inquadrature, movimenti, luce, film, glossario e lezioni.</p>';return}
+      const tk=q.split(/\s+/);const out=buildIdx().filter(i=>tk.every(t=>i.n.includes(t))).map(i=>({i,s:(tk.every(t=>i.nt.includes(t))?2:0)+(i.nt.startsWith(tk[0])?1:0)})).sort((a,b)=>b.s-a.s).slice(0,30);
+      res.innerHTML=out.length?out.map(({i},n)=>{const pl=plain(i.x),p=norm(pl).indexOf(tk[0]);const sn=p<0?pl.slice(0,90):pl.slice(Math.max(0,p-30),p+80);
+        return `<button class="rs" data-n="${n}"><span class="lb">${i.lb}</span><span><b>${esc(i.t)}</b><small>${esc(i.lb==='Glossario'?pl:sn)}…</small></span></button>`}).join(''):'<p class="cap">Nessun risultato. Prova una parola più corta.</p>';
+      res._o=out.map(o=>o.i)};
+    inp.addEventListener('input',run);res.addEventListener('click',e=>{const r=e.target.closest('.rs');if(!r)return;const i=res._o[+r.dataset.n];if(i.k[0]==='g'){r.querySelector('small').textContent=plain(i.x);return}goTo(i.k)});run();setTimeout(()=>inp.focus(),80)})}
+
+/* ---------- parole al tocco ---------- */
+const GEXTRA=[['controcampo','L’inquadratura dal lato opposto in una conversazione: se prima vedi chi parla, ora vedi chi ascolta.'],['obiettivo','La lente della camera. Cambia quanto vedi (grandangolo = molto, teleobiettivo = poco) e come appare la profondità.'],['gaffer','Il capo elettricista: realizza il disegno luci del direttore della fotografia.'],['focus puller','L’assistente operatore che regola il fuoco mentre si gira: se l’attore si muove, deve tenerlo nitido.'],['luce chiave','La luce principale che illumina il soggetto: definisce l’umore della scena.'],['key light','La luce principale che illumina il soggetto: definisce l’umore della scena.'],['controluce','Luce che arriva da dietro il soggetto: crea un bordo luminoso e stacca la persona dallo sfondo.'],['riempimento','Luce più debole che schiarisce le ombre create dalla luce chiave.'],['diaframma','L’apertura dell’obiettivo: più è aperto, più luce entra e più lo sfondo è sfocato.'],['messa a fuoco','Rendere nitido ciò che interessa e lasciare sfocato il resto.'],['sceneggiatura','Il testo del film: scene, azioni e dialoghi.'],['sceneggiatore','Chi scrive la storia del film.'],['high-key','Immagine molto luminosa e con poche ombre: sensazione di leggerezza.'],['low-key','Immagine scura con forti contrasti e ombre profonde: mistero, tensione.'],['fresnel','Un faro con una lente a gradini che concentra la luce in un fascio regolabile.'],['softbox','Una scatola con un pannello diffusore che rende la luce morbida.'],['presa diretta','Il suono registrato durante le riprese, insieme all’immagine.'],['fuoco','La zona dell’immagine che appare nitida.'],['carrello','Piattaforma con ruote o binari su cui scorre la camera.'],['teleobiettivo','Obiettivo che ingrandisce e schiaccia la profondità: i soggetti sembrano più vicini.'],['grandangolo','Obiettivo che abbraccia un campo largo: esagera le distanze e la profondità.'],['ripresa','Un’unica registrazione di una scena, dal “motore!” al “stop”.']];
+let GMAP=null,GRE=null;
+function buildG(){if(GMAP)return;GMAP=new Map();
+  GLOSS.forEach(g=>{String(g[0]).split('/').forEach(p=>{const t=p.replace(/\(.*?\)/g,'').trim();if(t.length>=3)GMAP.set(t.toLowerCase(),[g[0],g[1]])})});
+  GEXTRA.forEach(g=>{if(!GMAP.has(g[0].toLowerCase()))GMAP.set(g[0].toLowerCase(),[g[0],g[1]])});
+  ['take','mark','master','insert','wrap'].forEach(t=>GMAP.delete(t));
+  const ts=[...GMAP.keys()].sort((a,b)=>b.length-a.length).map(t=>t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));
+  GRE=new RegExp('(^|[^\\p{L}\\p{N}])('+ts.join('|')+')(?=$|[^\\p{L}\\p{N}])','giu')}
+function glossify(root){buildG();if(!root)return;
+  const blocks=$$('details.card>.body,.card.pad,.lead,.simple,.tip,.ex,p.cap',root).filter(b=>!b.dataset.gl&&!b.closest('#quizbox,#glosslist,.noGl'));
+  if(root.matches&&root.matches('.card.pad,.lead')&&!root.dataset.gl)blocks.push(root);
+  blocks.forEach(b=>{b.dataset.gl='1';const seen=new Set();
+    const w=document.createTreeWalker(b,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.nodeValue.trim().length>2&&!n.parentElement.closest('button,a,summary,svg,canvas,.gl,input,textarea,script,style,h4,.noGl')?1:2});
+    const nodes=[];while(w.nextNode())nodes.push(w.currentNode);
+    nodes.forEach(n=>{const s=n.nodeValue;GRE.lastIndex=0;let m,last=0,frag=null;
+      while((m=GRE.exec(s))){const term=m[2].toLowerCase();if(seen.has(term))continue;const g=GMAP.get(term);if(!g||seen.has(g[0]))continue;seen.add(term);seen.add(g[0]);
+        frag=frag||document.createDocumentFragment();const st=m.index+m[1].length;frag.append(s.slice(last,st));const sp=document.createElement('span');sp.className='gl';sp.dataset.t=g[0];sp.dataset.d=g[1];sp.textContent=m[2];frag.append(sp);last=st+m[2].length}
+      if(frag){frag.append(s.slice(last));n.replaceWith(frag)}})})}
+document.addEventListener('click',e=>{const g=e.target.closest('.gl'),p=$('#gpop');
+  if(g){p.innerHTML='<b>'+esc(g.dataset.t)+'</b><p>'+esc(g.dataset.d)+'</p>';p.hidden=false;e.stopPropagation();return}
+  if(!p.hidden&&!e.target.closest('#gpop'))p.hidden=true},true);
+
+/* ---------- preferiti, riprendi, progressi, traguardi ---------- */
+function decorate(root){$$('details.card',root).forEach(d=>{if(d.querySelector('.favbtn'))return;const b=d.querySelector('[data-done]');if(!b)return;const id=b.dataset.done,on=FAV.has(id);
+  b.insertAdjacentHTML('beforebegin',`<button class="favbtn ${on?'on':''}" data-fav="${id}">${on?'★ Nei preferiti':'☆ Salva nei preferiti'}</button>`)})}
+function v8Post(){const t=$('.tab.on');if(!t)return;decorate(t);glossify(t)}
+document.addEventListener('click',e=>{
+  const f=e.target.closest('[data-fav]');if(f){const id=f.dataset.fav;FAV.has(id)?FAV.delete(id):FAV.add(id);jset('dlm.fav',[...FAV]);const on=FAV.has(id);f.classList.toggle('on',on);f.textContent=on?'★ Nei preferiti':'☆ Salva nei preferiti';v8Refresh();return}
+  const d=e.target.closest('[data-done]');if(d&&DONE.has(d.dataset.done)){markAct();const k=d.dataset.done,pre=k.slice(0,2);const all=ALLIDS.filter(i=>i.startsWith(pre));if(all.every(i=>DONE.has(i)))toast('🎉 Sezione completata: '+(SECN[pre]||''))}
+  if(e.target.closest('.tab.on')&&!e.target.closest('.gl'))setTimeout(v8Post,90)});
+document.addEventListener('toggle',e=>{const d=e.target;if(!d.matches||!d.matches('details.card')||!d.open)return;const b=d.querySelector('[data-done]');if(b){jset('dlm.last',{k:b.dataset.done,ts:Date.now()})}},true);
+const SECN={'r:':'Ruoli','s:':'Inquadrature','m:':'Movimenti','l:':'Luce','f:':'Film'};
+const BADGES=[['first','🎬','Primo ciak',()=>DONE.size>=1],['ten','📚','10 schede',()=>DONE.size>=10],['half','🌓','Metà strada',()=>DONE.size>=ALLIDS.length/2],
+ ['roles','🎭','Conosci il set',()=>ALLIDS.filter(i=>i[0]==='r').every(i=>DONE.has(i))],['moves','🎥','Operatore',()=>ALLIDS.filter(i=>i[0]==='m').every(i=>DONE.has(i))],['light','💡','Maestro della luce',()=>ALLIDS.filter(i=>i[0]==='l').every(i=>DONE.has(i))],
+ ['days3','🗓️','3 giorni di corso',()=>(jget('dlm.days',{}).done||[]).length>=3],['days10','🏆','Corso finito',()=>(jget('dlm.days',{}).done||[]).length>=10],
+ ['quiz','🧠','Quiz 80%',()=>{const b=+localStorage.getItem('dlm.best')||0;return b>=Math.ceil(.8*10)}],['str3','🔥','3 giorni di fila',()=>streak()>=3],['diary','📝','Primo diario',()=>jget('dlm.diary',[]).length>=1]];
+function checkBadges(){const have=new Set(jget('dlm.badges',[]));let n=0;BADGES.forEach(b=>{if(!have.has(b[0])&&b[3]()){have.add(b[0]);n++;toast('🏅 Nuovo traguardo: '+b[2])}});if(n)jset('dlm.badges',[...have])}
+const _progress=progress;progress=function(){_progress();checkBadges();v8Refresh()};
+
+/* ---------- percorso di 10 giorni ---------- */
+const DAYS=[
+{t:'Chi fa cosa sul set',goal:'Capire che un film è un lavoro di squadra e riconoscere i ruoli principali.',
+ les:['Un film non lo fa una persona sola: lo fanno decine di reparti che si parlano di continuo. Pensa a un ristorante: c’è chi decide il menù, chi cucina, chi organizza la sala.','Il <b>regista</b> decide cosa raccontare e come farlo sentire. Il <b>direttore della fotografia</b> trasforma quelle idee in immagini: luce, camera, colori. L’<b>aiuto regista</b> organizza la giornata, il <b>montatore</b> assembla il film alla fine.'],
+ go:['r:regista','r:dop','r:ad'],task:'Guarda i titoli di coda di un film e trova almeno tre dei ruoli che hai appena imparato.',
+ quiz:[{q:'Chi organizza l’ordine delle scene e i tempi della giornata sul set?',o:['L’aiuto regista','Il compositore','Lo scenografo','Il montatore'],c:0,e:'L’aiuto regista è il “capostazione” del set: tiene il ritmo della giornata e prepara l’ordine di lavoro.'},{q:'Chi traduce la visione del regista in luce, camera e colore?',o:['Il direttore della fotografia','Il produttore','Il fonico','Lo sceneggiatore'],c:0,e:'Il direttore della fotografia (DoP) decide come appare ogni immagine.'}]},
+{t:'Il regista e gli attori',goal:'Capire come si dirige un attore e quanta libertà ha.',
+ les:['Un buon regista raramente dice all’attore “sii triste”. Gli dà un <b>obiettivo</b>: “vuoi convincerla a restare”. L’emozione nasce da quello che il personaggio vuole.','L’attore può proporre idee, ma ci sono limiti tecnici: la stessa scena si gira più volte da punti di vista diversi, e in montaggio i pezzi si uniscono. Se in un’inquadratura beve col sinistro e nell’altra col destro, il taglio non “raccorda”.'],
+ go:['r:regista'],task:'In una scena di dialogo osserva le mani degli attori: fanno gli stessi gesti in ogni inquadratura?',
+ quiz:[{q:'Perché un attore non può cambiare liberamente i gesti da una ripresa all’altra?',o:['Perché in montaggio le inquadrature devono raccordare','Perché il copione lo vieta sempre','Perché la camera non registra i gesti','Perché lo decide il produttore'],c:0,e:'Il montaggio mette insieme riprese diverse: gesti diversi creerebbero salti visibili (errori di raccordo).'},{q:'Cosa funziona meglio per dirigere un attore?',o:['Dargli un obiettivo da raggiungere','Dirgli solo “più emozione”','Fargli recitare più forte','Cambiare il copione ogni volta'],c:0,e:'Un obiettivo concreto (“voglio convincerla”) genera emozioni più vere di un risultato richiesto.'}]},
+{t:'Le inquadrature',goal:'Riconoscere le distanze dalla camera e cosa comunicano.',
+ les:['Più la camera è vicina, più sei vicino ai sentimenti del personaggio. È come avvicinarti a una persona: a distanza vedi dov’è, da vicino vedi cosa prova.','<b>Campo lungo</b>: la persona nel luogo. <b>Piano medio</b>: dalla vita in su, il dialogo normale. <b>Primo piano</b>: il volto riempie lo schermo, momento di emozione. <b>Dettaglio</b>: un oggetto o una parte (una mano) da notare.'],
+ go:['s:cl','s:pm','s:pp'],task:'Durante una conversazione in un film, annota quando passa dal piano medio al primo piano: cosa sta succedendo nella storia?',
+ quiz:[{q:'Quale inquadratura fa riempire lo schermo dal volto?',o:['Primo piano','Campo lungo','Piano medio','Campo medio'],c:0,e:'Il primo piano porta lo spettatore dentro le emozioni del personaggio.'},{q:'A cosa serve soprattutto un campo lunghissimo?',o:['A mostrare il luogo e la scala','A leggere le espressioni','A mostrare un oggetto piccolo','A nascondere un attore'],c:0,e:'Mostra l’ambiente e quanto è piccolo (o solo) il personaggio al suo interno.'}]},
+{t:'Angoli e regola dei 180°',goal:'Capire cosa dice l’altezza della camera e come si evita di confondere lo spettatore.',
+ les:['Una camera <b>dal basso</b> fa sembrare il personaggio più grande e potente; <b>dall’alto</b> lo rimpicciolisce. All’altezza degli occhi sembra neutrale. Un’inquadratura <b>inclinata</b> (olandese) dà senso di disagio.','La <b>regola dei 180°</b>: tra due persone che parlano c’è una linea immaginaria. La camera resta da un lato solo, così chi guarda a sinistra continua a guardare a sinistra e lo spettatore non si perde.'],
+ go:['s:pp'],task:'Cerca un dialogo e controlla: la persona A guarda sempre verso la stessa direzione dello schermo?',
+ quiz:[{q:'Cosa stabilisce la regola dei 180°?',o:['La camera resta da un solo lato della linea tra i personaggi','Ogni scena dura 180 secondi','La camera ruota di 180° tra due tagli','Il quadro è diviso in due'],c:0,e:'Così le posizioni a schermo restano coerenti.'},{q:'Cosa comunica di solito una ripresa dal basso?',o:['Potenza o minaccia del personaggio','Debolezza','Tranquillità','Un ricordo'],c:0,e:'La camera bassa “guarda in su” il personaggio: lo ingrandisce.'}]},
+{t:'Camera ferma o in movimento?',goal:'Distinguere panoramica, carrello e zoom.',
+ les:['<b>Panoramica (pan)</b>: la camera ruota restando ferma, come quando giri la testa. <b>Carrello (dolly)</b>: la camera si sposta davvero nello spazio, come se camminassi. <b>Zoom</b>: cambia solo la lente, la camera non si muove.','La differenza si vede nello sfondo: con il carrello gli oggetti vicini e lontani si muovono in modo diverso (parallasse); con lo zoom si ingrandisce tutto allo stesso modo.'],
+ go:['m:pan','m:dolly','m:zoom'],task:'Apri il simulatore nei Movimenti e confronta Dolly e Zoom: osserva come cambia lo sfondo.',
+ quiz:[{q:'Qual è la differenza tra zoom e carrello?',o:['Lo zoom cambia la lente, il carrello sposta la camera','Sono la stessa cosa','Lo zoom sposta la camera','Il carrello cambia solo il colore'],c:0,e:'Il carrello crea parallasse (gli oggetti vicini si muovono più di quelli lontani), lo zoom no.'},{q:'Cos’è una panoramica?',o:['La camera ruota restando ferma','La camera avanza su un binario','La messa a fuoco cambia','La camera sale su una gru'],c:0,e:'Come girare la testa: la camera ruota sul proprio asse.'}]},
+{t:'Movimenti d’autore',goal:'Riconoscere Steadicam, camera a mano, piano sequenza e cambio di fuoco.',
+ les:['La <b>Steadicam</b> tiene la camera stabile mentre l’operatore cammina: sembra di fluttuare. La <b>camera a mano</b> trema un po’ e dà urgenza, come un testimone presente.','Il <b>piano sequenza</b> è una ripresa continua senza tagli: se qualcosa va storto si riparte da capo. Il <b>rack focus</b> sposta la nitidezza da un soggetto all’altro e guida lo sguardo dello spettatore.'],
+ go:['m:steadicam','m:hand','m:long','m:rack'],task:'Guarda una scena d’azione: la camera è a mano o stabile? Cosa ti fa sentire?',
+ quiz:[{q:'A cosa serve la Steadicam?',o:['A seguire l’azione con movimenti fluidi mentre l’operatore cammina','A registrare il suono','A illuminare la scena','A fare gli zoom'],c:0,e:'Un sistema di bilanciamento tiene la camera stabile anche durante la camminata.'},{q:'Che cos’è un rack focus?',o:['Spostare la messa a fuoco da un soggetto a un altro','Un movimento di gru','Un tipo di luce','Un taglio rapido'],c:0,e:'La nitidezza passa da vicino a lontano (o viceversa) e dirige l’attenzione.'}]},
+{t:'La luce: dura e morbida',goal:'Capire come la dimensione e la direzione della luce cambiano il volto.',
+ les:['Una lampadina nuda dà ombre nette (luce <b>dura</b>). Una finestra con tende bianche dà ombre sfumate (luce <b>morbida</b>). Più la sorgente è grande rispetto al volto, più la luce è morbida.','La <b>direzione</b> cambia il significato: di fronte è piatta, di lato scolpisce, dall’alto scava gli occhi, dal basso inquieta, da dietro stacca la persona dallo sfondo. Prova nella scheda Luce a spostare la luce sul volto.'],
+ go:['l:dura','l:dir'],task:'Con la torcia del telefono illumina un volto da diverse direzioni e guarda come cambia.',
+ quiz:[{q:'Quando le ombre sono più morbide?',o:['Quando la sorgente è grande rispetto al soggetto','Quando la luce è piccola e vicina','Quando è notte','Quando c’è solo una candela'],c:0,e:'Una sorgente grande avvolge il soggetto e sfuma le ombre.'},{q:'Che effetto dà una luce dal basso sul volto?',o:['Inquietante, tipico dell’horror','Rassicurante','Neutro','Più giovane'],c:0,e:'È innaturale (di solito la luce viene dall’alto), quindi il volto sembra minaccioso.'}]},
+{t:'Chiave, riempimento e contrasto',goal:'Capire come si costruisce l’atmosfera con più luci.',
+ les:['La luce <b>chiave</b> è la principale. Il <b>riempimento</b> è una luce più debole che schiarisce le ombre. Il <b>controluce</b> disegna un bordo che stacca la persona dallo sfondo. Insieme sono lo schema classico a tre luci.','Il <b>rapporto di luce</b> è la differenza tra zone chiare e scure. Molto contrasto (<b>low-key</b>) = drammatico, misterioso. Poco contrasto (<b>high-key</b>) = leggero, comico o rassicurante.'],
+ go:['l:rapp','l:mot'],task:'Nella scheda Luce, prova “Una stanza, cinque luci” e confronta Commedia e Noir.',
+ quiz:[{q:'Cosa fa la luce di riempimento?',o:['Schiarisce le ombre della luce chiave','Illumina lo sfondo lontano','Crea ombre più nere','Serve solo di notte'],c:0,e:'Riduce il contrasto, rendendo le ombre meno scure.'},{q:'Un’immagine low-key è…',o:['Scura, con forti contrasti','Molto luminosa e piatta','Senza colore','Sempre in esterni'],c:0,e:'La low-key lavora su ombre profonde: mistero e tensione (il noir).'}]},
+{t:'Colore e ora magica',goal:'Capire la temperatura colore e perché si aspetta il tramonto.',
+ les:['La luce ha un colore, misurato in <b>Kelvin</b>: una candela è calda e arancione (circa 1900 K), il cielo coperto è freddo e azzurrino (6500 K e oltre). I numeri alti sono freddi, non caldi.','L’<b>ora magica</b> è il breve tempo dopo l’alba o prima del tramonto: il sole è basso e la luce è calda e morbida. Per questo certe scene si girano in pochi minuti al giorno.'],
+ go:['l:kelv','l:ora'],task:'Guarda il colore della luce intorno a te: casa (calda) o finestra al mattino (fredda)?',
+ quiz:[{q:'Una luce a 6500 K è…',o:['Fredda e azzurrina','Calda e arancione','Rossa','Nera'],c:0,e:'Kelvin alti = luce più fredda; bassi = più calda.'},{q:'Perché i registi amano l’ora magica?',o:['Il sole basso dà luce calda e morbida','Fa più caldo','Costa meno','Non servono luci'],c:0,e:'Pochi minuti di luce dorata e delicata: molto difficile da ricreare con le lampade.'}]},
+{t:'Guarda un film da professionista',goal:'Mettere insieme tutto con una checklist pratica.',
+ les:['Quando guardi un film, scegli una sola cosa da osservare per volta: prima la luce, poi le inquadrature, poi i movimenti. Poi rivedi la stessa scena osservando un altro aspetto: fai fatica a vedere tutto insieme.','Usa lo strumento “Guarda un film” nella pagina iniziale: ti dà domande semplici per ogni aspetto e un diario dove salvare le tue note.'],
+ go:[],task:'Scegli un film che conosci, rivedi una scena di 3 minuti e compila il diario di visione.',
+ quiz:[{q:'Qual è il modo migliore di analizzare una scena?',o:['Osservare un aspetto per volta','Guardare tutto insieme','Spegnere l’audio sempre','Leggere solo la trama'],c:0,e:'La mente non riesce a seguire tutto: meglio più visioni, ognuna con un tema.'},{q:'Un volto illuminato solo per metà indica spesso…',o:['Conflitto interiore o ambiguità','Allegria','Mattina','Un errore'],c:0,e:'La luce laterale dividendo il volto suggerisce un personaggio “diviso”.'}]}
+];
+DAYS.forEach(d=>d.quiz.forEach(q=>QUIZ.push(q)));
+const dayState=()=>jget('dlm.days',{done:[],score:{}});
+function curDay(){const s=dayState();const i=DAYS.findIndex((_,k)=>!s.done.includes(k));return i<0?DAYS.length:i}
+function openDays(){const s=dayState(),cur=curDay();
+  openSheet('Percorso di 10 giorni',`<p class="lead">Una lezione breve al giorno (5 minuti): leggi, guarda le schede, fai il mini quiz. Puoi andare al tuo ritmo.</p>
+  ${DAYS.map((d,i)=>`<button class="dayrow ${s.done.includes(i)?'done':''} ${i===cur?'cur':''}" data-day="${i}"><span class="n">${s.done.includes(i)?'✓':i+1}</span><span><b>${d.t}</b><small>${d.goal}</small></span></button>`).join('')}
+  ${cur>=DAYS.length?'<div class="card pad"><b>🏆 Corso completato!</b><p class="cap">Puoi ripassare qualsiasi giorno o fare il quiz intelligente nella scheda Ripasso.</p></div>':''}`,
+  b=>b.addEventListener('click',e=>{const r=e.target.closest('[data-day]');if(r)openDay(+r.dataset.day)}))}
+function openDay(i){const d=DAYS[i];if(!d)return;
+  openSheet('Giorno '+(i+1),`<h2 class="h2" style="margin-top:6px">${d.t}</h2><p class="lead">${d.goal}</p>
+  <div class="card pad">${d.les.map(p=>`<p>${p}</p>`).join('')}</div>
+  ${d.go.length?`<div class="sub">Approfondisci nelle schede</div>${d.go.map(k=>`<button class="rs" data-go="${k}"><span class="lb">${k[0]==='r'?'Ruolo':k[0]==='s'?'Inquadr.':k[0]==='m'?'Movim.':'Luce'}</span><span><b>${esc(titleOf(k))}</b></span></button>`).join('')}`:'<div class="sub">Strumento</div><button class="rs" data-act="check"><span class="lb">Guarda</span><span><b>Guarda un film (checklist e diario)</b></span></button>'}
+  <div class="tip"><b>Prova tu.</b> ${d.task}</div>
+  <div class="sub">Mini quiz</div><div class="card pad noGl" id="dayq"></div>`,b=>{
+    b.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g)goTo(g.dataset.go);if(e.target.closest('[data-act="check"]'))openCheck()});
+    let n=0,sc=0;const box=$('#dayq',b);
+    const show1=()=>{if(n>=d.quiz.length){const s=dayState();if(!s.done.includes(i))s.done.push(i);s.score[i]=sc;jset('dlm.days',s);markAct();progress();
+        box.innerHTML=`<b>Giorno completato! ${sc}/${d.quiz.length}</b><p class="cap">${i+1<DAYS.length?'Domani (o anche adesso) prosegui con il giorno '+(i+2)+'.':'Hai finito il percorso.'}</p><button class="btn" id="dnext">${i+1<DAYS.length?'Vai al giorno '+(i+2):'Torna ai giorni'}</button>`;
+        $('#dnext',box).onclick=()=>i+1<DAYS.length?openDay(i+1):openDays();if(sc===d.quiz.length)toast('⭐ Giorno '+(i+1)+' perfetto');return}
+      const Q=d.quiz[n],o=shuffle(Q.o.map((t,k)=>({t,k})));
+      box.innerHTML=`<div class="kv"><span>Domanda ${n+1} di ${d.quiz.length}</span></div><p style="font-weight:600">${Q.q}</p>${o.map(x=>`<button class="opt" data-k="${x.k}">${x.t}</button>`).join('')}<div id="dex"></div>`;
+      let done=false;box.onclick=ev=>{const bt=ev.target.closest('.opt');if(bt&&!done){done=true;const ok=+bt.dataset.k===Q.c;if(ok)sc++;qStat(Q.q,ok);$$('.opt',box).forEach(x=>{if(+x.dataset.k===Q.c)x.classList.add('ok');else if(x===bt)x.classList.add('no')});
+        $('#dex',box).innerHTML=`<div class="tip"><b>${ok?'Esatto.':'Non proprio.'}</b> ${Q.e}</div><button class="btn" id="dq" style="margin-top:8px">Avanti</button>`;$('#dq',box).onclick=()=>{n++;show1()}}};};
+    show1()})}
+
+/* ---------- ripasso intelligente ---------- */
+function qStat(q,ok){const s=jget('dlm.qs',{});const e=s[q]||[0,0,0];e[ok?0:1]++;e[2]=Date.now();s[q]=e;jset('dlm.qs',s);markAct()}
+function qWeight(Q){const e=jget('dlm.qs',{})[Q.q];if(!e)return 3;return Math.max(.4,1+2.5*e[1]-.6*e[0])}
+function qDue(){const s=jget('dlm.qs',{});return QUIZ.filter(q=>{const e=s[q.q];return e&&e[1]>e[0]}).length}
+function pickQuiz(n){const pool=QUIZ.map((q,i)=>({i,w:qWeight(q)})),out=[];while(out.length<n&&pool.length){const tot=pool.reduce((a,p)=>a+p.w,0);let r=Math.random()*tot,k=0;for(;k<pool.length-1;k++){r-=pool[k].w;if(r<=0)break}out.push(pool[k].i);pool.splice(k,1)}return out}
+quizStart=function(all){const n=all===true?QUIZ.length:Math.min(10,QUIZ.length);qz.order=all===true?shuffle(QUIZ.map((_,i)=>i)):pickQuiz(n);qz.i=0;qz.sc=0;quizShow()};
+quizShow=function(){
+  const box=$('#quizbox');
+  if(qz.i>=qz.order.length){const best=Math.max(quizBest(),qz.order.length===10?qz.sc:0);try{localStorage.setItem('dlm.best',best)}catch(e){}progress();
+    box.innerHTML=`<h3 style="font-size:22px">Risultato: ${qz.sc}/${qz.order.length}</h3><p>${qz.sc>=qz.order.length*.8?'Ottimo: guardi già come un direttore della fotografia.':qz.sc>=qz.order.length*.5?'Buono: rivedi i movimenti di macchina e le luci.':'Si migliora: rivedi le schede e riprova.'}</p><p class="cap">Le domande sbagliate torneranno più spesso. Da rivedere: ${qDue()}.</p><button class="btn" id="qrestart">Nuovo quiz intelligente</button> <button class="btn ghost" id="qall">Tutte le domande</button>`;
+    $('#qrestart').onclick=()=>quizStart();$('#qall').onclick=()=>quizStart(true);return}
+  const Q=QUIZ[qz.order[qz.i]],opts=shuffle(Q.o.map((t,k)=>({t,k})));qz.done=false;
+  box.innerHTML=`<div class="kv"><span>Domanda ${qz.i+1} di ${qz.order.length}</span><span>Punti: ${qz.sc}</span></div><h3 style="font-size:19px;margin:8px 0">${Q.q}</h3>${opts.map(o=>`<button class="opt" data-k="${o.k}">${o.t}</button>`).join('')}<div id="qexp"></div>`;
+  box.onclick=e=>{const b=e.target.closest('.opt');if(!b||qz.done)return;qz.done=true;const ok=+b.dataset.k===Q.c;if(ok)qz.sc++;qStat(Q.q,ok);
+    $$('.opt',box).forEach(x=>{if(+x.dataset.k===Q.c)x.classList.add('ok');else if(x===b)x.classList.add('no')});
+    $('#qexp').innerHTML=`<div class="tip"><b>${ok?'Esatto.':'Non proprio.'}</b> ${Q.e}</div><button class="btn" id="qnext" style="margin-top:10px">${qz.i+1>=qz.order.length?'Vedi il risultato':'Avanti'}</button>`;
+    $('#qnext').onclick=()=>{qz.i++;quizShow()}};
+};
+
+/* ---------- Inizio potenziato ---------- */
+const PHASE_TXT=[
+ ['Sviluppo','Si decide quale storia raccontare e si trovano i soldi per farla. Qui nasce la sceneggiatura: il testo con scene e dialoghi.',['sceneggiatore','produttore','regista']],
+ ['Preproduzione','Si prepara tutto prima di girare: scegliere attori e luoghi, disegnare le scene, pianificare ogni giornata. Più si prepara, meno si spreca sul set.',['regista','ad','dop','scenografo','produttore']],
+ ['Riprese','Si gira. È la fase più costosa e frenetica: ogni minuto di set costa, quindi tutti seguono un ordine preciso.',['ad','dop','camera','luci','suono','script','regista']],
+ ['Post','Si assemblano le riprese: montaggio, suono, musica e colore. Qui il film prende ritmo.',['montatore','suono','compositore','regista']]];
+const _ri=renderInizio;renderInizio=function(){_ri();v8Inizio()};
+function v8Inizio(){const t=$('#t-inizio');if($('#v8top'))return;
+  const hero=$('.hero',t);hero.insertAdjacentHTML('afterend','<div id="v8top"></div>');
+  const ph=$('.phases',t);if(ph){ph.outerHTML=`<div class="phases" id="phb">${PHASE_TXT.map((f,i)=>`<button class="phb" data-p="${i}"><b>${f[0]}</b></button>`).join('')}</div><div class="card pad" id="phtxt"></div>`}
+  const subs=$$('.sub',t).find(s=>s.textContent.trim()==='Percorso consigliato');if(subs){subs.nextElementSibling.remove();subs.remove()}
+  const ver=$$('.card.pad',t).find(c=>c.textContent.includes('Versione'));
+  if(ver)ver.insertAdjacentHTML('beforebegin',`<div class="sub">Aspetto</div><div class="card pad"><div class="kv"><span>Dimensione del testo</span><span></span></div><div class="seg" id="fsseg"><button data-f="1">Normale</button><button data-f="1.12">Grande</button><button data-f="1.25">Molto grande</button></div></div>`);
+  const phase=i=>{$$('#phb .phb').forEach((b,k)=>b.classList.toggle('on',k===i));const f=PHASE_TXT[i];$('#phtxt').innerHTML=`<b>${f[0]}</b><p style="margin:4px 0 8px">${f[1]}</p><div class="cap">Chi lavora in questa fase (tocca per aprire):</div>${f[2].map(id=>`<button class="chip" data-go="r:${id}" style="margin:4px 4px 0 0">${ROLES.find(r=>r.id===id).nome}</button>`).join('')}`};
+  phase(2);
+  t.addEventListener('click',e=>{const p=e.target.closest('[data-p]');if(p)return phase(+p.dataset.p);
+    const g=e.target.closest('[data-go]');if(g&&g.dataset.go.includes(':'))return goTo(g.dataset.go);
+    const a=e.target.closest('[data-act]');if(a){const v=a.dataset.act;if(v==='days')openDays();else if(v==='day')openDay(+a.dataset.i);else if(v==='check')openCheck();else if(v==='anim')openAnim();else if(v==='search')openSearch();else if(v==='quiz'){show('ripasso')}else if(v==='char')openChars()}
+    const f=e.target.closest('#fsseg button');if(f)setFs(+f.dataset.f)});
+  v8Refresh()}
+function v8Refresh(){const top=$('#v8top');if(!top)return;
+  const s=dayState(),cur=curDay(),last=jget('dlm.last',null),done=ALLIDS.filter(i=>DONE.has(i)).length,st=streak(),have=new Set(jget('dlm.badges',[]));
+  const secs=[['r:','Ruoli'],['s:','Inquadrature'],['m:','Movimenti'],['l:','Luce'],['f:','Film']].map(([p,n])=>{const a=ALLIDS.filter(i=>i.startsWith(p)),d=a.filter(i=>DONE.has(i)).length;return `<div class="prow"><span>${n}</span><div class="pg"><i style="width:${a.length?d/a.length*100:0}%"></i></div><span>${d}/${a.length}</span></div>`}).join('');
+  const favs=[...FAV];
+  top.innerHTML=`
+  <div class="card pad" style="border-color:var(--ac)"><div class="sub" style="margin-top:0">${cur<DAYS.length?'Oggi nel percorso':'Percorso di 10 giorni'}</div>
+   ${cur<DAYS.length?`<b style="font:700 19px var(--ff)">Giorno ${cur+1}: ${DAYS[cur].t}</b><p class="cap" style="margin:4px 0 10px">${DAYS[cur].goal}</p><button class="btn" data-act="day" data-i="${cur}">${s.done.length?'Continua':'Inizia'} il giorno ${cur+1}</button> <button class="btn ghost" data-act="days">Tutti i giorni</button>`:`<b>🏆 Corso completato</b><p class="cap">Ripassa con il quiz intelligente.</p><button class="btn ghost" data-act="days">Rivedi i giorni</button>`}</div>
+  ${last?`<button class="rs" data-go="${last.k}" style="margin-top:12px"><span class="lb">Riprendi</span><span><b>${esc(titleOf(last.k))}</b><small>L’ultima scheda che hai aperto</small></span></button>`:''}
+  <div class="tools"><button data-act="check"><b>🎞️ Guarda un film</b><small>Checklist e diario</small></button><button data-act="anim"><b>▶ Dalla pagina al montaggio</b><small>Animazione in 6 passi</small></button><button data-act="search"><b>🔍 Cerca</b><small>Ruoli, termini, film</small></button><button data-act="char"><b>🧑 Personaggio</b><small>Cambia chi vedi nelle scene</small></button></div>
+  <div class="sub">I tuoi progressi</div><div class="card pad">${secs}<div class="kv" style="margin-top:8px"><span>${done}/${ALLIDS.length} schede studiate</span><span>${st?'🔥 '+st+(st===1?' giorno':' giorni')+' di fila':'Studia oggi per iniziare la serie'}</span></div>
+   <div style="margin-top:8px">${BADGES.map(b=>`<span class="badge ${have.has(b[0])?'on':''}">${b[1]} ${b[2]}</span>`).join('')}</div></div>
+  ${favs.length?`<div class="sub">Preferiti</div>${favs.map(k=>`<button class="rs" data-go="${k}"><span class="lb">★</span><span><b>${esc(titleOf(k))}</b></span></button>`).join('')}`:''}
+  <div class="sub">Come nasce un film</div><p class="cap" style="margin-top:-4px">Tocca una fase per vedere chi ci lavora.</p>`;
+  $$('#fsseg button').forEach(b=>b.classList.toggle('on',+b.dataset.f===FS))}
+let FS=jget('dlm.fs',1);
+function setFs(v){FS=v;jset('dlm.fs',v);$('main').style.zoom=v;$('#shbody').style.zoom=v;$$('#fsseg button').forEach(b=>b.classList.toggle('on',+b.dataset.f===v))}
+(function(){const row=$('.top .row');const pct=$('#pct');const d=document.createElement('div');d.className='hbtns';d.innerHTML='<button id="hsearch" aria-label="Cerca">🔍</button><button id="hfs" aria-label="Dimensione testo">Aa</button>';row.insertBefore(d,pct);
+  $('#hsearch').onclick=openSearch;$('#hfs').onclick=()=>{const L=[1,1.12,1.25];setFs(L[(L.indexOf(FS)+1)%3]);toast('Testo: '+['normale','grande','molto grande'][L.indexOf(FS)])};setFs(FS)})();
+const _show=show;show=function(t,f){_show(t,f);setTimeout(v8Post,40)};
+
+/* ---------- Guarda un film con occhio tecnico ---------- */
+const CHECK=[
+ ['Luce',['Da dove sembra arrivare la luce principale (finestra, lampada, sole)?','I volti sono illuminati in modo morbido o duro?','Ci sono zone in ombra? Cosa nascondono?','Domina un colore caldo o freddo? Cambia nella scena?']],
+ ['Inquadrature',['Che piani usa nei dialoghi (medio, primo piano)?','Quando arriva il primo piano? Cosa sta succedendo nella storia?','La camera è alta, bassa o all’altezza degli occhi? Perché?']],
+ ['Movimenti di camera',['La camera è ferma o si muove? Riconosci carrello, panoramica o zoom?','Il movimento segue un personaggio o rivela qualcosa di nuovo?','C’è una ripresa lunga senza tagli?']],
+ ['Recitazione',['Cosa vuole il personaggio in questa scena?','Ci sono momenti in cui recita senza parlare?']],
+ ['Montaggio e suono',['Quanto dura più o meno un’inquadratura? Veloce o lenta?','La musica è dentro la scena (radio, orchestra) o solo per noi spettatori?','Quali rumori senti che non vedi?']]];
+function openCheck(){const total=CHECK.reduce((a,c)=>a+c[1].length,0),diary=jget('dlm.diary',[]);
+  openSheet('Guarda un film',`<p class="lead">Scegli una scena breve (3 minuti) e rispondi a poche domande. Non serve rispondere a tutte: osserva una cosa per volta.</p>
+  ${CHECK.map((c,i)=>`<details class="card" ${i===0?'open':''}><summary><div class="t"><b>${c[0]}</b></div>${CHEV}</summary><div class="body" style="padding-top:6px">${c[1].map((q,k)=>`<label class="chk"><input type="checkbox" class="ck"><span>${q}</span></label>`).join('')}</div></details>`).join('')}
+  <div class="kv" style="margin-top:10px"><span>Osservate</span><b id="ckn">0/${total}</b></div>
+  <div class="sub">Diario di visione</div><input type="text" id="dtit" placeholder="Titolo del film (e minuto della scena)"><textarea id="dnot" rows="4" placeholder="Cosa hai notato? Es.: luce laterale nel dialogo, camera a mano nell’inseguimento…"></textarea><button class="btn" id="dsave">Salva nel diario</button>
+  <div id="dlist"></div>`,b=>{
+    const upd=()=>{$('#ckn',b).textContent=$$('.ck:checked',b).length+'/'+total};b.addEventListener('change',upd);
+    const list=()=>{const d=jget('dlm.diary',[]);$('#dlist',b).innerHTML=d.length?`<div class="sub">I tuoi appunti</div>`+d.map((e,i)=>`<div class="card pad"><b>${esc(e.t)}</b><div class="cap">${e.d} · ${e.n} osservazioni</div><p style="margin:4px 0 0;white-space:pre-wrap">${esc(e.x)}</p><button class="btn ghost" data-del="${i}" style="margin-top:8px;padding:6px 12px;font-size:13px">Elimina</button></div>`).join(''):''};
+    $('#dsave',b).onclick=()=>{const t=$('#dtit',b).value.trim(),x=$('#dnot',b).value.trim();if(!t&&!x){toast('Scrivi almeno il titolo del film');return}
+      const d=jget('dlm.diary',[]);d.unshift({t:t||'Senza titolo',x,n:$$('.ck:checked',b).length,d:new Date().toLocaleDateString('it-IT')});jset('dlm.diary',d.slice(0,60));markAct();$('#dtit',b).value='';$('#dnot',b).value='';list();toast('Salvato nel diario');progress()};
+    b.addEventListener('click',e=>{const x=e.target.closest('[data-del]');if(x){const d=jget('dlm.diary',[]);d.splice(+x.dataset.del,1);jset('dlm.diary',d);list()}});list()})}
+
+/* ---------- Dalla pagina al montaggio ---------- */
+const ASTEPS=[
+ ['1 · La sceneggiatura','Tutto parte da una pagina: dice cosa succede e cosa dicono i personaggi. Non dice dove mettere la camera: quello lo decidono regista e direttore della fotografia.',()=>`<rect x="70" y="8" width="180" height="174" rx="6" fill="#efe8da"/><text x="84" y="28" font-size="9" font-weight="700" fill="#1a1815" font-family="monospace">INT. CUCINA — NOTTE</text>
+  ${[0,1,2,3,4,5].map(i=>`<rect x="${i%2?112:84}" y="${40+i*20}" width="${[130,92,120,84,126,70][i]}" height="6" rx="3" fill="#6b6256" style="transform-box:fill-box;transform-origin:left;animation:dGrow .8s ${i*.6}s both"/>`).join('')}
+  <text x="84" y="170" font-size="8" fill="#a89f8e" font-family="monospace" style="animation:dFade .6s 4s both">…</text>`],
+ ['2 · Lo storyboard','Si disegna la scena inquadratura per inquadratura, come un fumetto. Aiuta tutti a vedere il film prima di girarlo.',()=>[0,1,2,3].map(i=>`<g style="animation:dFade .6s ${i*.9}s both"><rect x="${14+i*76}" y="46" width="68" height="52" rx="3" fill="#1a1815" stroke="#e9a23b"/>${i===0?'<path d="M14 80H82" stroke="#4a4036"/><circle cx="48" cy="72" r="3" fill="#dcbd9f"/>':i===1?'<circle cx="124" cy="68" r="6" fill="#dcbd9f"/><path d="M124 74v14" stroke="#9fb4d3" stroke-width="3"/>':i===2?'<circle cx="200" cy="72" r="14" fill="#dcbd9f"/>':'<circle cx="276" cy="72" r="20" fill="#dcbd9f"/><circle cx="270" cy="68" r="2" fill="#222"/><circle cx="282" cy="68" r="2" fill="#222"/>'}<text x="${48+i*76}" y="112" font-size="8" fill="#a89f8e" text-anchor="middle">${['campo lungo','piano medio','primo piano','dettaglio occhi'][i]}</text></g>`).join('')],
+ ['3 · Sul set','Arrivano tutti: gli attori si posizionano, la camera si piazza, le luci si accendono e il microfono si avvicina senza entrare nel quadro.',()=>`<rect x="30" y="10" width="260" height="140" rx="6" fill="#14110e" stroke="#4a4036"/>
+  <polygon points="160,150 70,30 250,30" fill="rgba(233,162,59,.14)" style="animation:dPulse 2s infinite"/>
+  <g style="animation:dWalk 4s infinite"><circle cx="110" cy="70" r="9" fill="#dcbd9f"/></g><g style="animation:dWalk2 4s infinite"><circle cx="210" cy="70" r="9" fill="#c28f6b"/></g>
+  <rect x="150" y="142" width="20" height="14" rx="2" fill="#e9a23b"/><text x="160" y="172" font-size="8" fill="#a89f8e" text-anchor="middle">camera</text>
+  <circle cx="44" cy="30" r="8" fill="#ffe08a" style="animation:dPulse 1.4s infinite"/><text x="44" y="52" font-size="8" fill="#a89f8e" text-anchor="middle">luce</text>
+  <path d="M236 20L222 54" stroke="#a89f8e" stroke-width="2"/><rect x="214" y="52" width="14" height="6" rx="3" fill="#a89f8e"/><text x="260" y="26" font-size="8" fill="#a89f8e" text-anchor="middle">microfono</text>`],
+ ['4 · Il ciak','Il ciak indica quale scena e quale ripresa (take) stiamo girando. Il “clac” serve a far combaciare immagine e suono in montaggio.',()=>`<rect x="60" y="70" width="200" height="90" rx="4" fill="#1a1815" stroke="#efe8da" stroke-width="2"/><g stroke="#efe8da"><path d="M60 100H260M60 130H260M130 70V160M190 70V160"/></g>
+  <text x="70" y="90" font-size="9" fill="#efe8da" font-family="monospace">SCENA 12</text><text x="140" y="90" font-size="9" fill="#efe8da" font-family="monospace">TAKE 3</text><text x="70" y="120" font-size="8" fill="#a89f8e" font-family="monospace">REGIA</text><text x="70" y="150" font-size="8" fill="#a89f8e" font-family="monospace">FOTOGRAFIA</text>
+  <g style="transform-origin:62px 70px;animation:dClap 2s infinite"><rect x="60" y="48" width="200" height="22" fill="#efe8da"/>${[0,1,2,3,4].map(i=>`<path d="M${70+i*40} 48l-14 22h14l14-22z" fill="#1a1815"/>`).join('')}</g>
+  <rect width="320" height="190" fill="#fff" style="animation:dFlash 2s infinite" opacity="0"/>`],
+ ['5 · Il materiale girato','La stessa scena si gira più volte, da punti di vista diversi. Ne escono molte ore di materiale (“giornalieri”): il montatore le guarda tutte e sceglie le riprese migliori.',()=>[0,1,2,3,4,5,6,7].map(i=>{const x=14+(i%4)*76,y=26+Math.floor(i/4)*76,ok=[1,2,5,6].includes(i);return `<g style="animation:dFade .5s ${i*.35}s both"><rect x="${x}" y="${y}" width="68" height="52" rx="3" fill="#1a1815" stroke="${ok?'#58b36b':'#4a4036'}" stroke-width="${ok?2:1}"/><circle cx="${x+34}" cy="${y+24}" r="${[8,12,16,20][i%4]}" fill="#dcbd9f" opacity=".8"/><text x="${x+34}" y="${y+66}" font-size="8" fill="${ok?'#58b36b':'#a89f8e'}" text-anchor="middle">${ok?'✓ buona':'scartata'} · ${['master','campo','contro.','p.p.'][i%4]}</text></g>`}).join('')],
+ ['6 · Il montaggio','Il montatore sceglie e ordina i pezzi migliori: da ore di materiale esce un film di circa due ore. Poi si aggiungono rumori, musica e colore.',()=>`<rect x="14" y="30" width="292" height="130" rx="6" fill="#14110e" stroke="#4a4036"/><text x="22" y="48" font-size="8" fill="#a89f8e">video</text><text x="22" y="92" font-size="8" fill="#a89f8e">suono</text><text x="22" y="128" font-size="8" fill="#a89f8e">musica</text>
+  ${[[58,50,'#e9a23b'],[110,40,'#4fb3a9'],[152,68,'#e9a23b'],[222,70,'#4fb3a9']].map((c,i)=>`<rect x="${c[0]}" y="52" width="${c[1]}" height="26" rx="3" fill="${c[2]}" style="animation:dSlide .6s ${i*.5}s both"/>`).join('')}
+  ${Array.from({length:34},(_,i)=>`<rect x="${60+i*7}" y="${96-Math.abs(Math.sin(i*1.7))*10}" width="3" height="${Math.abs(Math.sin(i*1.7))*20+3}" fill="#9fb4d3" style="transform-box:fill-box;transform-origin:center;animation:dWave ${.9+i%4*.2}s infinite"/>`).join('')}
+  <rect x="58" y="116" width="234" height="16" rx="3" fill="#7d5ba6" opacity=".85"/><path d="M62 124Q90 114 120 124T180 124T240 124T288 124" stroke="#d9c6f0" fill="none"/>
+  <g style="animation:dPlay 6s linear infinite"><path d="M58 40V150" stroke="#d0583f" stroke-width="2"/><path d="M52 38h12l-6 8z" fill="#d0583f"/></g>`]];
+let anim={i:0,t:0};
+function stopAnim(){clearInterval(anim.t);anim.t=0}
+function openAnim(){anim.i=0;
+  openSheet('Dalla pagina al montaggio',`<p class="lead">Come passa un film dalla pagina allo schermo, in sei passi.</p><div class="fig"><svg viewBox="0 0 320 190" id="anisvg" role="img" aria-label="Animazione dei passi di produzione"></svg></div>
+  <div class="card pad noGl" style="margin-top:10px"><b id="anit" style="font:700 18px var(--ff)"></b><p id="anip" style="margin:6px 0 0"></p></div>
+  <div style="display:flex;gap:8px;margin-top:10px"><button class="btn ghost" id="anprev">‹</button><button class="btn" id="anplay" style="flex:1">Pausa</button><button class="btn ghost" id="annext">›</button></div>
+  <div class="cap" id="anrole" style="margin-top:10px"></div>`,b=>{
+    const draw=()=>{const s=ASTEPS[anim.i];$('#anisvg',b).innerHTML=s[2]();$('#anit',b).textContent=s[0];$('#anip',b).textContent=s[1];
+      const R=[['sceneggiatore'],['regista','dop'],['ad','dop','camera','luci','suono'],['script','ad'],['montatore'],['montatore','suono','compositore']][anim.i];$('#anrole',b).innerHTML='Ruoli in questo passo: '+R.map(id=>`<button class="chip" data-r="${id}">${ROLES.find(r=>r.id===id).nome}</button>`).join(' ')};
+    const go=d=>{anim.i=(anim.i+d+ASTEPS.length)%ASTEPS.length;draw()};
+    const play=on=>{stopAnim();$('#anplay',b).textContent=on?'Pausa':'Riproduci';if(on)anim.t=setInterval(()=>go(1),5200)};
+    $('#anprev',b).onclick=()=>{go(-1);play(false)};$('#annext',b).onclick=()=>{go(1);play(false)};$('#anplay',b).onclick=()=>play(!anim.t);
+    b.addEventListener('click',e=>{const r=e.target.closest('[data-r]');if(r)goTo('r:'+r.dataset.r)});draw();play(!REDUCED)})}
+
+/* ---------- personaggi diversi ---------- */
+function charPicker(){return `<div class="chips charp" data-charp>${CHARS.map(c=>`<button class="chip ${c.id===CH.id?'on':''}" data-ch="${c.id}">${c.n}</button>`).join('')}</div>`}
+function setChar(id){const c=CHARS.find(x=>x.id===id);if(!c)return;CH=c;jset('dlm.char',id);
+  $$('.figg').forEach(g=>{g.innerHTML=fig('g'+(FIGU.n=(FIGU.n||0)+1))});
+  $$('[data-charp] .chip').forEach(b=>b.classList.toggle('on',b.dataset.ch===id));
+  if(window.headRebuild)headRebuild();const sc=$('#shotchips .chip.on');if(sc)sc.click();v8Refresh()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-ch]');if(b)setChar(b.dataset.ch)});
+function openChars(){openSheet('Personaggio',`<p class="lead">Scegli chi vedi nelle scene: i volti reagiscono in modo diverso alla luce (capelli chiari o scuri, barba, occhiali).</p>${charPicker()}<div class="fig" style="text-align:center;padding:10px"><svg viewBox="0 0 100 200" id="chprev" style="max-width:150px;margin:auto"></svg></div><p class="cap">Prova a cambiare personaggio nella scheda Luce: la pelle chiara riflette più luce, quella scura richiede più luce per vedere i dettagli.</p>`,b=>{const r=()=>{$('#chprev',b).innerHTML=fig('pv'+Date.now())};r();b.addEventListener('click',e=>{if(e.target.closest('[data-ch]'))setTimeout(r,10)})})}
 
 /* ---------- AVVIO ---------- */
 function start(data){
